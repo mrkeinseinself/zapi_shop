@@ -18,6 +18,7 @@ body {
   font-size: 1rem;          /* 16 px */
   line-height: 1.5;
   text-align: left;
+  overflow-wrap: break-word; /* lange Wörter brechen um, statt über den Rand zu ragen (WCAG 1.4.10) */
 }
 p, li { max-width: 80ch; }
 h1, h2, h3 { color: var(--rot); font-weight: 900; line-height: 1.2; margin: 0 0 0.5em; }
@@ -347,16 +348,19 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 .mini-zapi { position: absolute; width: 36px; height: 13px; pointer-events: none; will-change: transform; }
 .fall-ebene { position: fixed; inset: 0; z-index: 11; overflow: hidden; pointer-events: none; contain: strict; } /* fallende Mini-Zapis: eigene Ebene, beschnitten am Bildrand */
 /* Knopf „Deko entfernen“ / „Deko hinzufügen“ (WCAG 2.2.2: Bewegung über 5 Sekunden muss sich ausblenden lassen) */
-.deko-knopf {
-  position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 16;
-  font-size: 0.875rem; padding: 0.5rem 1rem; min-height: 2.75rem;
-}
+.deko-knopf { font-size: 0.875rem; padding: 0.5rem 1rem; min-height: 2.75rem; white-space: nowrap; } /* steht im Kopf neben dem Warenkorb (js/app.js) */
+body > .deko-knopf { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 16; } /* nur Rückfall, falls eine Seite kein Menü hat */
 /* Deko entfernt: alles ausgeblendet (JS hält die Bewegung zusätzlich an) */
 .deko-aus .kugeln, .deko-aus .schnee, .deko-aus .baum, .deko-aus .deko-ebene,
 .deko-aus .spuren, .deko-aus .fall-ebene, .deko-aus .schlitten { display: none; }
-.deko-aus .fuss { padding-bottom: 5.5rem; } /* Knopf bleibt unten rechts und verdeckt keine Fußbereich-Links */
 .deko-pause .flocke, .deko-pause .schlitten * { animation-play-state: paused !important; }
-.weihnachten .fuss { padding-bottom: 5.5rem; } /* Platz, damit der Knopf unten rechts keine Fußbereich-Links verdeckt */
+.weihnachten .fuss { padding-bottom: 5.5rem; } /* Platz, damit der Baum unten links keine Fußbereich-Links verdeckt */
+.kopf .rahmen > .deko-knopf { margin-left: auto; } /* Tablet: rechts neben dem Logo, Navigation darunter */
+@media (min-width: 64rem) { .kopf .rahmen > .deko-knopf { order: 2; margin-left: 0; } } /* Desktop: hinter dem Warenkorb in derselben Zeile */
+/* Handy: Knopf steht im aufgeklappten Menü, volle Breite */
+@media (max-width: 47.99rem) {
+  .js .menue .deko-knopf { display: block; width: 100%; margin: 1rem 0 0.5rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .schnee { display: none; } /* kein Schneetreiben bei reduzierter Bewegung */
@@ -401,10 +405,44 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 /* Zutatenliste nur für Screenreader; sichtbar steht alles in den Fenstern */
 .zutaten { list-style: none; margin: 0; padding: 0; }
 .unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.zutat-bild { display: none; }
+/* Handy: Medaillons der Grafik sind zu klein; die Zutatenliste steht sichtbar mit Foto, Nummer und Herkunft unter den Infos */
+@media (max-width: 47.99rem) {
+  .zutaten-titel.unsichtbar, .zutaten.unsichtbar {
+    position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
+  }
+  .zutaten-titel { font-size: 1.5rem; line-height: 1.2; margin: 2rem 0 0.5rem; }
+  .zutat {
+    display: grid; grid-template-columns: 4rem 1fr; gap: 0.25rem 1rem; align-items: start;
+    padding: 1rem 0; border-top: 2px dashed var(--rot);
+  }
+  .zutat-bild {
+    display: block; grid-row: 1 / span 3; width: 4rem; height: 4rem; object-fit: cover;
+    border: 3px solid var(--schwarz); border-radius: 50%; box-shadow: 3px 3px 0 var(--rot); box-sizing: border-box;
+  }
+  .zutat-name { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; line-height: 1.3; margin: 0; }
+  .zutat-name .nr {
+    flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+    background: var(--rot); color: var(--creme); font-size: 0.875rem; border: 2px solid var(--schwarz); /* Creme auf Rot 5,6 : 1 */
+  }
+  .zutat p { margin: 0; }
+  .zutat .herkunft { font-size: 0.875rem; }
+}
 
 .flaeche { position: relative; }
 .flaeche > img { display: block; width: 100%; height: auto; }
-.linien { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+/* Foto des fertigen Zapi über der gezeichneten Mitte (Abnahme 30.11.2026): 324 x 243 von 720 x 600, Kartenrahmen wie auf der Startseite */
+.flaeche > img.explosion-foto {
+  position: absolute; left: 27.5%; top: 28.08%; width: 45%; height: auto;
+  border: 3px solid var(--schwarz); border-radius: 0.75rem; box-shadow: 6px 6px 0 var(--rot);
+}
+/* Zutaten-Medaillons als runde Fotos (Runde 2, 30.11.2026): Lage wie die Schaltflächen, Rand und versetzter Schatten wie die Produktkarten */
+.flaeche > img.medaillon-bild {
+  position: absolute; left: 0; top: 0; width: var(--b); height: auto; aspect-ratio: 1; object-fit: cover;
+  margin-left: var(--mx); margin-top: var(--my); /* Prozent-Ränder beziehen sich auf die Breite */
+  border: 3px solid var(--schwarz); border-radius: 50%; box-shadow: 4px 4px 0 var(--rot); box-sizing: border-box;
+}
+.linien { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; overflow: visible; } /* über den Medaillons: Nummern und rote Linie bleiben beim Darüberfahren sichtbar */
 /* Verbindungslinie Medaillon → Produkt: bei Mouseover/Fokus kräftig in Ketchup-Rot */
 .linien path { fill: none; stroke: var(--rot); stroke-width: 10; stroke-linecap: round; opacity: 0; transition: opacity 0.15s ease; }
 .linien path.aktiv { opacity: 1; filter: drop-shadow(3px 3px 0 var(--schwarz)); } /* versetzter dunkler Schatten wie bei Karten und Buttons */
@@ -453,7 +491,8 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
   color: var(--schwarz); background: var(--gelb); border: 3px solid var(--schwarz); cursor: pointer;
 }
 
-.weihnachten .krumen ol { padding-top: 4rem; } /* Brotkrumen nicht unter den Kugeln verstecken */
+.weihnachten .krumen ol { padding-top: 8rem; } /* Brotkrumen unter Kugeln und Schlittenbahn (Schlitten ca. 55 px hoch), damit er nicht darüber fährt */
+@media (max-width: 47.99rem) { .weihnachten .krumen ol { padding-top: 6.75rem; } } /* Schlitten dort ca. 37 px hoch */
 
 /* ===== Aktiver Menüpunkt (Folie Tag 43: „aktuelle Position zeigen“) ===== */
 .kopf nav a[aria-current] { border-bottom-color: var(--creme); font-weight: 900; }
@@ -463,6 +502,13 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 .krumen a, .info-links a, .karte a.info, .service a, .liefer-info a, .produkt-daten a { display: inline-block; min-height: 1.5rem; padding: 0.125rem 0; }
 .fuss nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .krumen ol { row-gap: 0.25rem; }
+/* Handy: alleinstehende kleine Links 44 px hoch (Ziel aus Tag 43); Links im Fließtext bleiben im Text */
+@media (max-width: 47.99rem) {
+  .krumen a, .info-links a, .karte a.info, .service a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; }
+  .krumen ol, .info-links { row-gap: 0; }
+  .service ul { flex-direction: column; gap: 0; } /* Versand, Reklamation, Kontakt einheitlich untereinander */
+  .service li:first-child { padding-bottom: 0.5rem; }
+}
 
 /* ===== Produktseite: Abholung/Lieferung & Rückgabe, Beschreibung & Daten ===== */
 .liefer-info { list-style: none; margin: 1rem 0 0; padding: 0.5rem 0 0.5rem 0.75rem; border-left: 4px solid var(--rot); font-size: 0.875rem; }
@@ -480,6 +526,8 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 .produkt-daten a { color: var(--schwarz); }
 @media (max-width: 30rem) { .produkt-daten dl > div { grid-template-columns: 1fr; } }
 /* Box und Party: Produktbild statt Zeichnung, im Stil der Karten */
+.produktbild { position: relative; }
+.produktbild .badge { bottom: 1rem; left: 1rem; } /* Bildtext als echter Text, auf dem Handy lesbar */
 .produktbild img { display: block; width: 100%; height: auto; border: 3px solid var(--schwarz); border-radius: 1.25rem; box-shadow: 6px 6px 0 var(--rot); background: var(--creme); }
 
 /* ===== Warenkorb: Meldung nach dem Hinzufügen (sichtbar und als Statusmeldung angesagt) ===== */
@@ -520,3 +568,43 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 .wk-summe .hinweis { margin: 0 0 1rem; }
 .wk-summe a { color: var(--schwarz); display: inline-block; min-height: 1.5rem; }
 .wk-leer { padding: 2rem 0; }
+
+/* ===== Startbereich mit Foto (30.11.2026) =====
+   Abgedunkeltes Foto Raststätte | Bahnhofshalle als Hintergrund, Text in Creme darauf.
+   Creme auf dem Foto mind. 6,1 : 1 (99,5 % der Bildpunkte), dazu Verlauf und Schatten als Reserve.
+   Überschrift als schräger Aufkleber Creme auf Ketchup-Rot (5,6 : 1), wie die Preis-Aufkleber. */
+.start.mit-foto {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--schwarz);
+  display: flex; align-items: center;
+  min-height: min(70vh, 40rem);
+  padding: 2.5rem 0;
+}
+.weihnachten .start.mit-foto { padding-top: 4.5rem; }
+.startfoto {
+  position: absolute; inset: 0; z-index: -2;
+  width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%;
+}
+.start.mit-foto::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(34, 34, 34, 0.55) 0%, rgba(34, 34, 34, 0.25) 55%, rgba(34, 34, 34, 0) 80%);
+}
+.start.mit-foto .rahmen { display: block; width: 100%; }
+.start-text { max-width: 36rem; }
+.start.mit-foto h1 {
+  display: inline-block; margin-bottom: 1.25rem;
+  background: var(--rot); color: var(--creme);
+  padding: 0.5rem 1.25rem; border: 3px solid var(--schwarz); border-radius: 0.5rem;
+  box-shadow: 4px 4px 0 var(--schwarz); transform: rotate(-3deg);
+}
+.start.mit-foto p { color: var(--creme); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+@media (max-width: 39.99rem) {
+  .start.mit-foto::before { background: rgba(34, 34, 34, 0.45); } /* schmal liegt Text auch über der hellen Hallenseite */
+  .startfoto { object-position: 40% 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .start.mit-foto h1 { transform: none; } }
+/* ===== Bildnachweis (30.11.2026) ===== */
+.bildnachweis-seite { padding: 1.5rem 0 3rem; }
+.nachweis-liste { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1.25rem; }
+.nachweis-liste li { border: 3px solid var(--schwarz); border-radius: 1rem; padding: 1rem 1.25rem; background: var(--creme); box-shadow: 4px 4px 0 var(--rot); }
+.nachweis-liste p { margin: 0.25rem 0; }

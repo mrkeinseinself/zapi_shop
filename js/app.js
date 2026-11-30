@@ -92,6 +92,7 @@
   baum.setAttribute("aria-hidden", "true");
   var bild = document.createElement("img");
   bild.src = basis + "img/baum.svg";
+  bild.width = 100; bild.height = 130; // Seitenverhältnis wie im SVG, Größe setzt das CSS
   bild.alt = ""; // Deko, für Screenreader ohne Inhalt
   baum.appendChild(bild);
   (document.querySelector(".fuss") || document.body).appendChild(baum); // Handy: im Fußbereich, Desktop: fest unten links
@@ -237,14 +238,21 @@
   }
 
   // Ein Knopf „Deko entfernen“ / „Deko hinzufügen“ (WCAG 2.2.2: Bewegung über 5 Sekunden muss sich ausblenden lassen).
-  // Steht im Code direkt hinter „Zum Inhalt springen“, damit er per Tab früh erreichbar ist.
+  // Steht im Kopfbereich, verdeckt so nirgends Inhalt (WCAG 2.4.11): auf dem Handy im aufgeklappten Menü,
+  // breiter direkt im Kopf (Tablet rechts neben dem Logo, Desktop hinter dem Warenkorb, siehe CSS).
   var dekoKnopf = document.createElement("button");
   dekoKnopf.type = "button";
   dekoKnopf.className = "button deko-knopf";
   dekoKnopf.textContent = "Deko hinzufügen";
-  var springen = document.querySelector(".springen");
-  if (springen) springen.insertAdjacentElement("afterend", dekoKnopf);
-  else document.body.insertBefore(dekoKnopf, document.body.firstChild);
+  var handy = window.matchMedia("(max-width: 47.99rem)");
+  var logo = document.querySelector(".kopf .logo");
+  function platziereDekoKnopf() {
+    if (handy.matches && menue) menue.appendChild(dekoKnopf);
+    else if (logo) logo.insertAdjacentElement("afterend", dekoKnopf);
+    else document.body.appendChild(dekoKnopf); // Rückfall ohne Kopf: schwebend unten rechts (CSS)
+  }
+  platziereDekoKnopf();
+  if (handy.addEventListener) handy.addEventListener("change", platziereDekoKnopf); // z. B. Tablet drehen
 
   var KUGELN = [[20, 19], [60, 31], [100, 15], [140, 25]]; // Mitte x und Oberkante y je Kugel, Muster wiederholt sich alle 160 px (img/kugeln.svg)
   var pausiert = true, zuletzt = null, weg = 0, naechsterWurf = 0;
@@ -277,6 +285,7 @@
   function wirf(sx, sy, kugelX, kugelOben, k) {
     var zapi = document.createElement("img");
     zapi.src = basis + "img/zapi-mini.svg";
+    zapi.width = 36; zapi.height = 13;
     zapi.alt = "";
     zapi.className = "mini-zapi";
     var zielX = kugelX - 18, zielY = kugelOben - 12; // 36 × 13 px, liegt oben auf der Kugel
