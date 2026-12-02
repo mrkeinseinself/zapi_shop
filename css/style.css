@@ -21,7 +21,7 @@ body {
   overflow-wrap: break-word; /* lange Wörter brechen um, statt über den Rand zu ragen (WCAG 1.4.10) */
 }
 p, li { max-width: 80ch; }
-h1, h2, h3 { color: var(--rot); font-weight: 900; line-height: 1.2; margin: 0 0 0.5em; }
+h1, h2, h3 { color: var(--rot); font-weight: 900; line-height: 1.5; margin: 0 0 0.5em; }
 h1 { font-size: 2rem; }     /* 32 px */
 h2 { font-size: 2rem; }     /* 32 px */
 h3 { font-size: 1.5rem; }   /* 24 px */
@@ -93,7 +93,7 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 /* ===== 3. Startbereich ===== */
 .start { background: var(--creme); }
 .start .rahmen { display: grid; gap: 2rem; }
-.start h1 { font-size: 2rem; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; } /* 32 px = höchste erlaubte Stufe */
+.start h1 { font-size: 2rem; line-height: 1.5; text-transform: uppercase; letter-spacing: 0.02em; } /* 32 px = höchste erlaubte Stufe */
 .start h1 span { display: block; } /* je Wort eine Zeile: Wucht durch Rhythmus statt Größe */
 .start h1 span:nth-child(2) { padding-left: 1.5rem; }
 .start h1 span:nth-child(3) { padding-left: 3rem; }
@@ -392,8 +392,8 @@ body > .deko-knopf { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 
 /* Info-Spalte */
 .produkt-info { position: relative; }
 .info-standard h1 { text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.25rem; }
-.teaser { font-size: 1.5rem; line-height: 1.3; margin: 0 0 1rem; }
-.kauf-preis { font-size: 2rem; font-weight: 900; line-height: 1.2; margin: 0; }
+.teaser { font-size: 1.5rem; line-height: 1.5; margin: 0 0 1rem; }
+.kauf-preis { font-size: 2rem; font-weight: 900; line-height: 1.5; margin: 0; }
 .info-standard .hinweis { margin: 0 0 1rem; }
 .info-standard .button.gross { display: block; width: 100%; }
 .info-links { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-size: 0.875rem; }
@@ -411,7 +411,7 @@ body > .deko-knopf { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 
   .zutaten-titel.unsichtbar, .zutaten.unsichtbar {
     position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal;
   }
-  .zutaten-titel { font-size: 1.5rem; line-height: 1.2; margin: 2rem 0 0.5rem; }
+  .zutaten-titel { font-size: 1.5rem; line-height: 1.5; margin: 2rem 0 0.5rem; }
   .zutat {
     display: grid; grid-template-columns: 4rem 1fr; gap: 0.25rem 1rem; align-items: start;
     padding: 1rem 0; border-top: 2px dashed var(--rot);
@@ -420,7 +420,7 @@ body > .deko-knopf { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 
     display: block; grid-row: 1 / span 3; width: 4rem; height: 4rem; object-fit: cover;
     border: 3px solid var(--schwarz); border-radius: 50%; box-shadow: 3px 3px 0 var(--rot); box-sizing: border-box;
   }
-  .zutat-name { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; line-height: 1.3; margin: 0; }
+  .zutat-name { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; line-height: 1.5; margin: 0; }
   .zutat-name .nr {
     flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
     background: var(--rot); color: var(--creme); font-size: 0.875rem; border: 2px solid var(--schwarz); /* Creme auf Rot 5,6 : 1 */
@@ -476,7 +476,7 @@ body > .deko-knopf { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 
 }
 .zutat-info img { display: block; width: 100%; height: auto; border-bottom: 3px solid var(--schwarz); }
 .info-text { padding: 0.75rem 1rem 1rem; }
-.info-text h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.5rem; line-height: 1.2; margin: 0 0 0.25rem; }
+.info-text h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.5rem; line-height: 1.5; margin: 0 0 0.25rem; }
 .info-text .nr {
   flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
   background: var(--rot); color: var(--creme); font-size: 1rem; border: 2px solid var(--schwarz); /* Creme auf Rot 5,6 : 1 */
@@ -608,3 +608,105 @@ body > .deko-knopf { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 
 .nachweis-liste { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1.25rem; }
 .nachweis-liste li { border: 3px solid var(--schwarz); border-radius: 1rem; padding: 1rem 1.25rem; background: var(--creme); box-shadow: 4px 4px 0 var(--rot); }
 .nachweis-liste p { margin: 0.25rem 0; }
+
+/* ===== Webshop nach Datenmodell (01.12.2026): Extras, Party-Sorten, Warenkorb je Erfüllungsart, Bestellformular ===== */
+input:focus-visible, select:focus-visible, summary:focus-visible, .wk-fehler:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 900; padding: 0; }
+.wahl-zeile { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
+.wahl-zeile input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--rot); flex: none; }
+
+/* Produktseite: Extras wählen (aufklappbar, damit Preis und Button ohne Scrollen sichtbar bleiben) */
+.extras-wahl, [data-wahl-fuer="party"] { margin: 0 0 1rem; }
+.extras-details { border: 3px solid var(--schwarz); border-radius: 1rem; background: var(--creme); }
+.extras-details summary { cursor: pointer; padding: 0.5rem 1rem; min-height: 2.75rem; font-weight: 900; color: var(--rot); }
+.extras-details summary .klein { color: var(--schwarz); font-weight: 400; margin-left: 0.25rem; }
+.extras-felder { display: grid; gap: 0.75rem; padding: 0 1rem 0.75rem; }
+.wahl-preis { margin: 0.5rem 0 0; font-weight: 900; }
+.wahl-preis:empty { display: none; }
+
+/* Party: zwei Sorten, zusammen immer 10 */
+.sorten-wahl fieldset { border: 3px solid var(--schwarz); border-radius: 1rem; padding: 0.5rem 1rem 0.75rem; }
+.sorten-wahl legend { padding: 0 0.25rem; color: var(--rot); }
+.sorte { display: grid; grid-template-columns: 2.5ch 1fr auto; align-items: center; gap: 0.75rem; min-height: 3rem; }
+.sorte-zahl { font-size: 1.5rem; font-weight: 900; text-align: right; }
+.sorten-wahl .klein { margin: 0.25rem 0 0; }
+
+/* Warenkorb: Gruppen je Erfüllungsart */
+.wk-gruppe { padding: 0 0 1.5rem; max-width: 46rem; }
+.wk-gruppe h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.wk-gruppe > .hinweis { margin: 0 0 1rem; }
+.wk-details { display: block; font-weight: 700; }
+.wk-rechnung { margin: 0; }
+.wk-rechnung div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; }
+.wk-rechnung dd { margin: 0; white-space: nowrap; }
+.wk-teilsumme { font-weight: 900; border-top: 1px solid rgba(34, 34, 34, 0.3); }
+
+/* Bestellformular */
+.wk-kasse { max-width: 46rem; margin: 2rem 0; padding: 1.25rem; border: 3px solid var(--schwarz); border-radius: 1.25rem; box-shadow: 6px 6px 0 var(--rot); }
+.wk-kasse fieldset { margin: 0 0 1.5rem; }
+.wk-kasse legend { font-size: 1.5rem; color: var(--rot); margin-bottom: 0.25rem; }
+.wk-kasse .klein { margin: 0 0 0.75rem; }
+.feld { display: grid; gap: 0.25rem; margin: 0 0 1rem; max-width: none; }
+.feld label { font-weight: 700; }
+.feld input, .feld select {
+  font: inherit; color: var(--schwarz); background: #FFFFFF;
+  min-height: 2.75rem; padding: 0.375rem 0.75rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; width: 100%; max-width: 24rem;
+}
+.feld .klein { margin: 0; }
+.feld-raster { display: grid; grid-template-columns: 1fr; gap: 0 1.25rem; }
+@media (min-width: 40rem) { .feld-raster { grid-template-columns: 1fr 1fr; } .feld-breit { grid-column: 1 / -1; } }
+.automaten-wahl { margin: 0 0 0.75rem; }
+.wk-fehler { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 3px solid var(--rot); border-radius: 1rem; background: #FFFFFF; }
+.wk-fehler h3 { font-size: 1rem; margin: 0 0 0.25rem; }
+.wk-fehler ul { margin: 0; padding-left: 1.25rem; }
+
+/* Bestätigung mit Bestellungen (kann lang werden: Box scrollt) */
+.meldung .box { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.best-bestellung { border-top: 2px solid var(--schwarz); padding-top: 0.75rem; margin-top: 0.75rem; }
+.best-bestellung h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+.best-bestellung p { margin: 0 0 0.5rem; }
+.best-liste { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+.pin { font-size: 1.5rem; font-weight: 900; letter-spacing: 0.15em; }
+
+/* Datenbank (seit 02.12.2026): gesperrter Warenkorb-Knopf und Hinweis, wenn die Produktdaten nicht laden.
+   Sperre beim Laden erst nach 0,6 s sichtbar, damit der Knopf bei schneller Antwort nicht flackert. */
+.button.gesperrt {
+  background: var(--creme); border-style: dashed; box-shadow: none; transform: none; cursor: not-allowed;
+  transition: background-color 0s 0.6s, border-style 0s 0.6s, box-shadow 0s 0.6s;
+}
+.db-hinweis {
+  max-width: 50rem; margin: 1rem; padding: 0.75rem 1rem;
+  background: var(--creme); color: var(--schwarz);
+  border: 3px solid var(--rot); border-radius: 0.5rem; line-height: 1.5;
+}
+
+/* Konto-Seite (seit 02.12.2026) */
+.konto-raster { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; margin: 1rem 0 2rem; }
+@media (min-width: 64rem) { .konto-raster { grid-template-columns: 1fr 1fr; } }
+.konto-box { padding: 1.25rem; border: 3px solid var(--schwarz); border-radius: 1.25rem; box-shadow: 6px 6px 0 var(--rot); background: var(--creme); }
+.konto-box h2 { font-size: 1.5rem; }
+.konto-daten { margin: 0 0 1.25rem; }
+.konto-daten div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
+.konto-daten dt { font-weight: 700; }
+.konto-daten dt::after { content: ":"; }
+.konto-daten dd { margin: 0; overflow-wrap: anywhere; }
+.konto-hallo { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.5rem; }
+.konto-meldung:empty { display: none; }
+.konto-meldung { padding: 0.75rem 1rem; border: 3px solid var(--schwarz); border-radius: 1rem; background: #FFFFFF; font-weight: 700; }
+#konto-titel:focus { outline: none; }
+.button:disabled { cursor: wait; }
+
+/* Verwaltung admin.html (seit 02.12.2026) */
+.admin-seite section:not(.konto-box) { padding: 0; margin: 0 0 2.5rem; }
+.tabelle-rahmen { overflow-x: auto; }
+.admin-tabelle { border-collapse: collapse; min-width: 36rem; background: #FFFFFF; border: 3px solid var(--schwarz); }
+.admin-tabelle th, .admin-tabelle td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--schwarz); }
+.admin-tabelle thead th { background: var(--rot); color: var(--creme); font-size: 0.875rem; }
+.admin-tabelle tbody th { color: var(--schwarz); }
+.admin-tabelle input[type="text"] { font: inherit; padding: 0.5rem; min-height: 2.75rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; width: 7rem; }
+.admin-tabelle input[aria-invalid="true"], .feld input[aria-invalid="true"] { border-color: var(--rot); border-width: 3px; }
+.admin-tabelle .button { padding: 0.5rem 1rem; }
+
+/* hidden gilt immer, auch bei Elementen mit display: grid/flex (z. B. inaktive Produktkarte) */
+[hidden] { display: none !important; }

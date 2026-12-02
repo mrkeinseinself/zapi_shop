@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Zapi! Champignon (Demo-Shop)</title>
 <meta name="description" content="Zapi! Champignon: überbackenes halbes Baguette mit Tomatensoße, Champignons, Bergkäse, Parmesan, Schnittlauch und Thymian (Demo-Shop, alles erfunden).">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
@@ -10,6 +11,10 @@
 <link rel="apple-touch-icon" href="../img/favicon-180.png">
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/app.js" defer></script>
+<script src="../js/vendor/supabase.js" defer></script>
+<script src="../js/supabase-config.js" defer></script>
+<script src="../js/shop-daten.js" defer></script>
+<script src="../js/datenbank.js" defer></script>
 <script src="../js/warenkorb.js" defer></script>
 <script src="../js/produkt.js" defer></script>
 </head>
@@ -31,6 +36,7 @@
           <li><a href="../index.html#standorte">Standorte</a></li>
           <li><a href="../index.html#ueber-uns">Über uns</a></li>
           <li><a href="../index.html#service">Service</a></li>
+          <li><a class="konto-link" href="../konto.html">Anmelden</a></li>
         </ul>
       </nav>
       <a class="button warenkorb" href="../warenkorb.html" aria-label="Warenkorb, 0 Artikel">Warenkorb (<span class="wk-zahl">0</span>)</a>
@@ -38,7 +44,7 @@
   </div>
 </header>
 
-<main id="inhalt" class="produktseite">
+<main id="inhalt" class="produktseite" data-produktseite="champignon">
   <div class="rahmen">
     <nav class="krumen" aria-label="Du bist hier">
       <ol>
@@ -77,7 +83,8 @@
           <p class="teaser">Saftige Champignons, doppelt Käse, knusprig gebacken.</p>
           <p class="kauf-preis">5,90 €</p>
           <p class="hinweis">Abholung am Automaten, inkl. MwSt. · 220 g (26,82 €/kg)</p>
-          <a class="button gross in-warenkorb" href="#bestaetigung" data-id="champignon" data-name="Zapi! Champignon" data-cent="590" data-art="abholung" aria-label="Zapi! Champignon in den Warenkorb">In den Warenkorb</a>
+          <div class="extras-wahl" data-wahl-fuer="champignon"></div>
+          <a class="button gross in-warenkorb" href="#bestaetigung" data-id="champignon" aria-label="Zapi! Champignon in den Warenkorb">In den Warenkorb</a>
           <ul class="liefer-info">
             <li><strong>Abholung:</strong> am Automaten zu deiner Wunschzeit, mit QR-Code oder PIN. Keine Versandkosten.</li>
             <li><strong>Nicht abgeholt?</strong> Dann verfällt der Betrag. Ausnahme: Zugverspätung.</li>

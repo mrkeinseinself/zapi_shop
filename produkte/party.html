@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Zapi! Party (Demo-Shop)</title>
-<meta name="description" content="Zapi! Party: 10 gekühlte Zapis zum Aufbacken, Sorten nach Wahl (Demo-Shop, alles erfunden).">
+<meta name="description" content="Zapi! Party: 10 tiefgekühlte Zapis zum Aufbacken, Sorten nach Wahl (Demo-Shop, alles erfunden).">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../img/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="../img/favicon-180.png">
 <link rel="stylesheet" href="../css/style.css">
 <script src="../js/app.js" defer></script>
+<script src="../js/vendor/supabase.js" defer></script>
+<script src="../js/supabase-config.js" defer></script>
+<script src="../js/shop-daten.js" defer></script>
+<script src="../js/datenbank.js" defer></script>
 <script src="../js/warenkorb.js" defer></script>
 </head>
 <body>
@@ -30,6 +35,7 @@
           <li><a href="../index.html#standorte">Standorte</a></li>
           <li><a href="../index.html#ueber-uns">Über uns</a></li>
           <li><a href="../index.html#service">Service</a></li>
+          <li><a class="konto-link" href="../konto.html">Anmelden</a></li>
         </ul>
       </nav>
       <a class="button warenkorb" href="../warenkorb.html" aria-label="Warenkorb, 0 Artikel">Warenkorb (<span class="wk-zahl">0</span>)</a>
@@ -37,7 +43,7 @@
   </div>
 </header>
 
-<main id="inhalt" class="produktseite">
+<main id="inhalt" class="produktseite" data-produktseite="party">
   <div class="rahmen">
     <nav class="krumen" aria-label="Du bist hier">
       <ol>
@@ -58,10 +64,11 @@
           <p class="teaser">10 Zapis nach Wahl. Für die ganze Bande.</p>
           <p class="kauf-preis">39,90 €</p>
           <p class="hinweis">inkl. MwSt., zzgl. Versand · 2,25 kg (17,73 €/kg)</p>
-          <a class="button gross in-warenkorb" href="#bestaetigung" data-id="party" data-name="Zapi! Party" data-cent="3990" data-art="versand" aria-label="Zapi! Party in den Warenkorb">In den Warenkorb</a>
+          <div data-wahl-fuer="party"></div>
+          <a class="button gross in-warenkorb" href="#bestaetigung" data-id="party" aria-label="Zapi! Party in den Warenkorb">In den Warenkorb</a>
           <ul class="liefer-info">
-            <li><strong>Lieferung:</strong> gekühlt in der Kühlbox, Versand Montag bis Donnerstag.</li>
-            <li><strong>Versandkosten:</strong> stehen im Warenkorb (Demo: noch offen). <a href="#platzhalter-info">Versand &amp; Zahlung</a></li>
+            <li><strong>Lieferung:</strong> tiefgekühlt in der Isolierbox, Versand Montag bis Donnerstag.</li>
+            <li><strong>Versandkosten:</strong> 7,60 € je Lieferung, egal wie viel drin ist. <a href="#platzhalter-info">Versand &amp; Zahlung</a></li>
             <li><strong>Rückgabe:</strong> frische Lebensmittel, siehe <a href="#platzhalter-info">Widerrufsbelehrung</a>.</li>
           </ul>
           <ul class="info-links">
@@ -69,7 +76,7 @@
             <li><a href="#daten">Beschreibung &amp; Daten</a></li>
             <li><a href="../index.html#produkte">Alle Zapis</a></li>
           </ul>
-          <p class="klein">Extras wie Toppings und Soßen wählst du am Automaten.</p>
+          <p class="klein">Ohne Extras: Toppings und Soßen gibt's frisch am Automaten.</p>
         </div>
 
 
@@ -79,12 +86,12 @@
     <div id="daten">
     <details class="produkt-daten">
       <summary>Beschreibung &amp; Daten</summary>
-      <p>Zehn Zapis gekühlt für deine Party. Die Sorten wählst du nach der Bestellung (Demo: Auswahl folgt). Aufbacken, auf ein Brett legen, fertig ist das Buffet.</p>
+      <p>Zehn Zapis tiefgekühlt für deine Party. Die Sorten wählst du oben, bevor du sie in den Warenkorb legst. Aufbacken, auf ein Brett legen, fertig ist das Buffet.</p>
       <dl>
         <div><dt>Inhalt</dt><dd>10 Stück, Sorten nach Wahl</dd></div>
         <div><dt>Gewicht</dt><dd>ca. 2,25 kg</dd></div>
-        <div><dt>Aufbewahrung</dt><dd>gekühlt bei 0 bis 7 °C, zu verbrauchen bis: siehe Packung</dd></div>
-        <div><dt>Aufbacken</dt><dd>im vorgeheizten Ofen bei 200 °C, ca. 8 bis 10 Minuten</dd></div>
+        <div><dt>Aufbewahrung</dt><dd>tiefgekühlt bei −18 °C oder kälter, mindestens haltbar bis: siehe Packung. Nicht wieder einfrieren.</dd></div>
+        <div><dt>Aufbacken</dt><dd>direkt aus dem Tiefkühler in den vorgeheizten Ofen, 200 °C, ca. 12 bis 15 Minuten</dd></div>
         <div><dt>Grundpreis</dt><dd>17,73 €/kg</dd></div>
         <div><dt>Allergene</dt><dd>enthält u. a. Weizen (Gluten) und Milch; vollständig unter <a href="#allergene-info">Zutaten &amp; Allergene</a></dd></div>
       </dl>

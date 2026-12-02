@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Dein Warenkorb (Demo-Shop)</title>
 <meta name="description" content="Warenkorb des Zapi! Demo-Shops. Keine echten Bestellungen, keine Zahlung.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -10,6 +11,10 @@
 <link rel="apple-touch-icon" href="img/favicon-180.png">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/app.js" defer></script>
+<script src="js/vendor/supabase.js" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/shop-daten.js" defer></script>
+<script src="js/datenbank.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
 </head>
 <body>
@@ -30,6 +35,7 @@
           <li><a href="index.html#standorte">Standorte</a></li>
           <li><a href="index.html#ueber-uns">Über uns</a></li>
           <li><a href="index.html#service">Service</a></li>
+          <li><a class="konto-link" href="konto.html">Anmelden</a></li>
         </ul>
       </nav>
       <a class="button warenkorb" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel" aria-current="page">Warenkorb (<span class="wk-zahl">0</span>)</a>
@@ -53,7 +59,42 @@
       <noscript><p>Der Warenkorb braucht JavaScript.</p></noscript>
     </div>
 
-    <p class="klein">Demo-Shop: keine echte Bestellung, keine Zahlung, keine Kundendaten. Gespeichert werden nur die Artikel, und nur in diesem Browser.</p>
+    <!-- Bestellformular: Teile erscheinen je nach Erfüllungsart im Warenkorb (js/warenkorb.js) -->
+    <form class="wk-kasse" novalidate hidden aria-labelledby="kasse-titel">
+      <h2 id="kasse-titel">Fast fertig</h2>
+
+      <fieldset class="kasse-abholung" hidden disabled>
+        <legend>Abholung am Automaten</legend>
+        <p class="klein">Unsere Automaten haben rund um die Uhr offen. Bestell so früh, wie du willst.</p>
+        <div class="automaten-wahl" role="radiogroup" aria-label="Automat"></div>
+        <p class="feld">
+          <label for="wunschzeit">Deine Wunschzeit</label>
+          <input type="datetime-local" id="wunschzeit" name="wunschzeit" step="300" required aria-describedby="wunschzeit-hilfe">
+          <span class="klein" id="wunschzeit-hilfe">Frühestens in 5 Minuten. Abholen kannst du bis 10 Minuten nach deiner Zeit.</span>
+        </p>
+      </fieldset>
+
+      <fieldset class="kasse-versand" hidden disabled>
+        <legend>Lieferung nach Hause</legend>
+        <div class="feld-raster">
+          <p class="feld"><label for="vorname">Vorname</label><input id="vorname" name="vorname" autocomplete="given-name" maxlength="100" required></p>
+          <p class="feld"><label for="nachname">Nachname</label><input id="nachname" name="nachname" autocomplete="family-name" maxlength="100" required></p>
+          <p class="feld feld-breit"><label for="strasse">Straße und Hausnummer</label><input id="strasse" name="strasse" autocomplete="street-address" required></p>
+          <p class="feld"><label for="plz">Postleitzahl</label><input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required></p>
+          <p class="feld"><label for="ort">Ort</label><input id="ort" name="ort" autocomplete="address-level2" required></p>
+          <p class="feld feld-breit"><label for="versandtag">Versandtag</label><select id="versandtag" name="versandtag" aria-describedby="versandtag-hilfe"></select>
+            <span class="klein" id="versandtag-hilfe">Wir verschicken Montag bis Donnerstag, damit nichts übers Wochenende liegt.</span></p>
+        </div>
+      </fieldset>
+
+      <div class="wk-fehler" role="alert" tabindex="-1" hidden></div>
+
+      <p class="klein">Anmelden mit Kundenkonto kommt bald. In der Demo bestellst du ohne Konto. Deine Angaben werden nicht gespeichert und nicht gesendet.</p>
+      <button type="submit" class="button gross">Demo-Bestellung absenden</button>
+      <p class="klein">Das ist nur eine Demo: Es wird nichts bestellt und nichts bezahlt.</p>
+    </form>
+
+    <p class="klein">Demo-Shop: keine echte Bestellung, keine Zahlung. Gespeichert werden nur die Artikel, und nur in diesem Browser.</p>
   </div>
 </main>
 
@@ -87,7 +128,8 @@
 <div id="bestaetigung" class="meldung" role="dialog" aria-labelledby="best-titel" tabindex="-1">
   <div class="box">
     <h2 id="best-titel">Danke! Demo-Bestellung angekommen.</h2>
-    <p>Das war nur eine Demo: Es gibt keine echte Bestellung und keine Zahlung. Dein Warenkorb ist jetzt leer.</p>
+    <div class="best-inhalt"></div>
+    <p>Das war nur eine Demo: Es gibt keine echte Bestellung, keine Zahlung und keine echte PIN. Dein Warenkorb ist jetzt leer.</p>
     <a class="button" href="index.html#produkte">Zurück zu den Zapis</a>
   </div>
 </div>

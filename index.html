@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Zapi! – Heiß. Knusprig. Sofort. (Demo-Shop)</title>
-<meta name="description" content="Zapi! Demo-Shop: überbackene Baguettes vorbestellen und am Automaten abholen oder gekühlt liefern lassen. Keine echten Bestellungen.">
+<meta name="description" content="Zapi! Demo-Shop: überbackene Baguettes vorbestellen und am Automaten abholen oder tiefgekühlt liefern lassen. Keine echten Bestellungen.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="img/favicon-180.png">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/app.js" defer></script>
+<script src="js/vendor/supabase.js" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/shop-daten.js" defer></script>
+<script src="js/datenbank.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
 </head>
 <body>
@@ -34,6 +39,7 @@
           <li><a href="#standorte">Standorte</a></li>
           <li><a href="#ueber-uns">Über uns</a></li>
           <li><a href="#service">Service</a></li>
+          <li><a class="konto-link" href="konto.html">Anmelden</a></li>
         </ul>
       </nav>
       <a class="button warenkorb" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel">Warenkorb (<span class="wk-zahl">0</span>)</a>
@@ -50,7 +56,7 @@
       <div class="start-text">
         <h1 id="start-titel"><span>Heiß.</span> <span>Knusprig.</span> <span>Sofort.</span></h1>
         <p class="start-zapi">Knuspriges Baguette, würziger Belag, darüber zieht sich geschmolzener Bergkäse. Das ist ein Zapi.</p>
-        <p>Vorbestellen, Wunschzeit wählen, ohne Warten abholen: am Bahnhof, an der Raststätte oder gekühlt zu dir nach Hause.</p>
+        <p>Vorbestellen, Wunschzeit wählen, ohne Warten abholen: am Bahnhof, an der Raststätte oder tiefgekühlt zu dir nach Hause.</p>
         <a class="button gross" href="#produkte">Jetzt vorbestellen</a>
       </div>
     </div>
@@ -61,7 +67,7 @@
     <div class="rahmen">
       <h2 id="produkte-titel">Such dir deinen Zapi! aus</h2>
       <ul class="raster">
-        <li class="karte">
+        <li class="karte" data-produkt="champignon">
           <div class="bild">
             <span class="badge">Bestseller</span>
             <a class="bild-link" href="produkte/champignon.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-champignon.webp" alt="Zapi! Champignon: überbackenes Baguette mit Champignons, goldbraun geschmolzenem Käse und Kräutern" width="1200" height="900" loading="lazy"></a>
@@ -71,9 +77,9 @@
           <p class="preis">5,90 €</p>
           <p class="hinweis">Abholung am Automaten, inkl. MwSt.</p>
           <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
-          <a class="button in-warenkorb" href="#bestaetigung" data-id="champignon" data-name="Zapi! Champignon" data-cent="590" data-art="abholung" aria-label="Zapi! Champignon in den Warenkorb">In den Warenkorb</a>
+          <a class="button in-warenkorb" href="#bestaetigung" data-id="champignon" aria-label="Zapi! Champignon in den Warenkorb">In den Warenkorb</a>
         </li>
-        <li class="karte">
+        <li class="karte" data-produkt="salami">
           <div class="bild">
             <a class="bild-link" href="produkte/salami.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-salami.webp" alt="Zapi! Salami: überbackenes Baguette, dicht belegt mit Salamischeiben, geschmolzenem Käse und Thymian" width="1200" height="900" loading="lazy"></a>
           </div>
@@ -82,21 +88,21 @@
           <p class="preis">6,40 €</p>
           <p class="hinweis">Abholung am Automaten, inkl. MwSt.</p>
           <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
-          <a class="button in-warenkorb" href="#bestaetigung" data-id="salami" data-name="Zapi! Salami" data-cent="640" data-art="abholung" aria-label="Zapi! Salami in den Warenkorb">In den Warenkorb</a>
+          <a class="button in-warenkorb" href="#bestaetigung" data-id="salami" aria-label="Zapi! Salami in den Warenkorb">In den Warenkorb</a>
         </li>
-        <li class="karte">
+        <li class="karte" data-produkt="box">
           <div class="bild">
-            <span class="badge">4 Stück · gekühlt</span>
+            <span class="badge">4 Stück · tiefgekühlt</span>
             <a class="bild-link" href="produkte/box.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-box.webp" alt="Fotomontage: geöffneter Karton von oben mit 4 Zapis, 2 Champignon und 2 Salami, rotes Band in der Ecke mit Schneeflocken und der Aufschrift 4 Stück, gekühlt" width="1200" height="900" loading="lazy"></a>
           </div>
           <h3><a href="produkte/box.html">Zapi! Box</a></h3>
-          <p>4 Stück gekühlt. Zu Hause aufbacken, fertig.</p>
+          <p>4 Stück tiefgekühlt. Zu Hause aufbacken, fertig.</p>
           <p class="preis">17,90 €</p>
           <p class="hinweis">inkl. MwSt., zzgl. Versand</p>
           <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
-          <a class="button in-warenkorb" href="#bestaetigung" data-id="box" data-name="Zapi! Box" data-cent="1790" data-art="versand" aria-label="Zapi! Box in den Warenkorb">In den Warenkorb</a>
+          <a class="button in-warenkorb" href="#bestaetigung" data-id="box" aria-label="Zapi! Box in den Warenkorb">In den Warenkorb</a>
         </li>
-        <li class="karte">
+        <li class="karte" data-produkt="party">
           <div class="bild">
             <span class="badge">Neu</span>
             <a class="bild-link" href="produkte/party.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-party.webp" alt="Fotomontage: 10 Zapis, abwechselnd Champignon und Salami, auf einem Holzbrett, dazu ein roter Aufkleber mit der Zahl 10" width="1200" height="900" loading="lazy"></a>
@@ -106,7 +112,7 @@
           <p class="preis">39,90 €</p>
           <p class="hinweis">inkl. MwSt., zzgl. Versand</p>
           <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
-          <a class="button in-warenkorb" href="#bestaetigung" data-id="party" data-name="Zapi! Party" data-cent="3990" data-art="versand" aria-label="Zapi! Party in den Warenkorb">In den Warenkorb</a>
+          <a class="button" href="produkte/party.html" aria-label="Zapi! Party zusammenstellen">Zusammenstellen</a>
         </li>
       </ul>
 
@@ -175,7 +181,7 @@
     <div class="rahmen">
       <h2 id="service-titel">Service</h2>
       <ul>
-        <li>Gekühlter Versand Mo–Do</li>
+        <li>Tiefgekühlter Versand Mo–Do</li>
         <li><a href="#platzhalter-info">Reklamation</a></li>
         <li><a href="#platzhalter-info">Kontakt</a></li>
       </ul>

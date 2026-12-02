@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Verwaltung (Demo-Shop)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="img/favicon-180.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+<script src="js/vendor/supabase.js" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/shop-daten.js" defer></script>
+<script src="js/datenbank.js" defer></script>
+<script src="js/warenkorb.js" defer></script>
+<script src="js/admin.js" defer></script>
+</head>
+<body>
+<a class="springen" href="#inhalt">Zum Inhalt springen</a>
+
+<p class="demo" role="note">Demo-Shop: keine echten Bestellungen</p>
+
+<header class="kopf">
+  <div class="rahmen">
+    <a class="logo" href="index.html" aria-label="Zapi! Startseite">Zapi<span>!</span></a>
+    <a class="button warenkorb-mini" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><img src="img/warenkorb.svg" alt="" width="24" height="24"> <span class="wk-zahl">0</span></a>
+    <button class="button menue-knopf" type="button" aria-expanded="false" aria-controls="menue">Menü</button>
+    <div class="menue" id="menue">
+      <nav aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="index.html#produkte">Produkte</a></li>
+          <li><a href="index.html#so-gehts">So geht's</a></li>
+          <li><a href="index.html#standorte">Standorte</a></li>
+          <li><a href="index.html#ueber-uns">Über uns</a></li>
+          <li><a href="index.html#service">Service</a></li>
+          <li><a class="konto-link" href="konto.html">Anmelden</a></li>
+        </ul>
+      </nav>
+      <a class="button warenkorb" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel">Warenkorb (<span class="wk-zahl">0</span>)</a>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt" class="admin-seite">
+  <div class="rahmen">
+    <h1 id="admin-titel" tabindex="-1">Verwaltung</h1>
+    <p id="admin-laden">Einen Moment, wir prüfen deine Rechte …</p>
+    <noscript><p class="wk-fehler">Die Verwaltung braucht JavaScript.</p></noscript>
+
+    <!-- Wer kein Admin ist (oder nicht angemeldet): nur diese Meldung. Geschützt wird in der Datenbank, nicht hier. -->
+    <section id="kein-zugriff" class="konto-box" hidden aria-labelledby="titel-kein-zugriff">
+      <h2 id="titel-kein-zugriff">Kein Zugriff</h2>
+      <p>Diese Seite ist nur für die Verwaltung des Shops. <a href="konto.html">Zu deinem Konto</a></p>
+    </section>
+
+    <div id="admin-bereich" hidden>
+      <p class="konto-meldung" id="admin-meldung" role="status"></p>
+
+      <section aria-labelledby="titel-produkte">
+        <h2 id="titel-produkte">Produkte</h2>
+        <p class="klein">Preis in Euro, z. B. 5,90. „Im Shop“ aus: Das Produkt verschwindet sofort aus dem Shop. Jede Zeile wird einzeln gespeichert.</p>
+        <div class="tabelle-rahmen">
+          <table class="admin-tabelle">
+            <thead><tr><th scope="col">Produkt</th><th scope="col">Art</th><th scope="col">Preis (€)</th><th scope="col">Im Shop</th><th scope="col"><span class="unsichtbar">Speichern</span></th></tr></thead>
+            <tbody id="produkt-zeilen"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="titel-kunden">
+        <h2 id="titel-kunden">Kundenkonten</h2>
+        <p class="klein">Nur lesen. Die Rolle ändert der Betreiber im SQL Editor von Supabase.</p>
+        <div class="tabelle-rahmen">
+          <table class="admin-tabelle">
+            <thead><tr><th scope="col">Name</th><th scope="col">Ort</th><th scope="col">Rolle</th><th scope="col">Seit</th></tr></thead>
+            <tbody id="kunden-zeilen"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="fuss">
+  <div class="rahmen">
+    <nav aria-label="Rechtliches">
+      <ul>
+        <li><a href="#platzhalter-info">Impressum</a></li>
+        <li><a href="#platzhalter-info">Datenschutz</a></li>
+        <li><a href="#platzhalter-info">AGB</a></li>
+        <li><a href="#platzhalter-info">Widerrufsbelehrung</a></li>
+        <li><a href="#platzhalter-info">Versand &amp; Zahlung</a></li>
+        <li><a href="bildnachweis.html">Bildnachweis</a></li>
+      </ul>
+    </nav>
+    <p>Zapi! ist ein erfundener Demo-Shop. Alle Produkte, Preise und Standorte sind fiktiv. Alle Zeichnungen sind KI-generiert, die Fotos stammen von Pexels (siehe <a href="bildnachweis.html">Bildnachweis</a>).</p>
+  </div>
+</footer>
+
+<!-- Statusmeldung für „In den Warenkorb“: steht schon beim Laden in der Seite, damit Screenreader sie ansagen (WCAG 4.1.3) -->
+<p class="wk-meldung" role="status" aria-live="polite"></p>
+
+<div id="platzhalter-info" class="meldung" role="dialog" aria-labelledby="ph-titel">
+  <div class="box">
+    <h2 id="ph-titel">Inhalt folgt</h2>
+    <p>Platzhalter: Diese Seite ist im Demo-Shop noch nicht ausgearbeitet.</p>
+    <a class="button" href="#inhalt">Schließen</a>
+  </div>
+</div>
+
+</body>
+</html>
