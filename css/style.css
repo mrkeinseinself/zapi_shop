@@ -543,30 +543,12 @@ body > .deko-knopf { position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 
 
 /* ===== Warenkorb-Seite ===== */
 .warenkorb-seite { padding-bottom: 3rem; }
-.warenkorb-seite h1 { margin-top: 1rem; }
-.wk-liste { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 1rem; max-width: 46rem; }
-.wk-zeile {
-  display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.75rem 1.25rem; align-items: center;
-  background: var(--creme); border: 3px solid var(--schwarz); border-radius: 1.25rem; padding: 1rem 1.25rem; box-shadow: 6px 6px 0 var(--rot);
-}
-.wk-name a { color: var(--rot); font-size: 1.5rem; font-weight: 900; text-decoration: none; display: inline-block; min-height: 1.5rem; }
-.wk-name a:hover, .wk-name a:focus-visible { text-decoration: underline; }
-.wk-name .klein { display: block; }
-.wk-menge { display: flex; align-items: center; gap: 0.5rem; }
 .wk-knopf {
   width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid var(--schwarz); background: var(--gelb); color: var(--schwarz);
   font-family: var(--schrift); font-size: 1.5rem; font-weight: 900; line-height: 1; cursor: pointer;
 }
 .wk-knopf:disabled { background: var(--creme); color: #6B6B6B; cursor: not-allowed; } /* deaktiviert: Grau auf Creme 5,1 : 1 */
-.wk-zahl-zeile { min-width: 2ch; text-align: center; font-size: 1.5rem; font-weight: 900; }
-.wk-zeilensumme { margin: 0; font-size: 1.5rem; font-weight: 900; white-space: nowrap; }
-.wk-entfernen { background: none; border: 0; padding: 0.5rem 0; min-height: 2.75rem; color: var(--schwarz); text-decoration: underline; font-family: var(--schrift); font-size: 1rem; cursor: pointer; }
-.wk-knopf:focus-visible, .wk-entfernen:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
-@media (max-width: 40rem) { .wk-zeile { grid-template-columns: 1fr auto; } .wk-name { grid-column: 1 / -1; } }
-.wk-summe { max-width: 46rem; border-top: 3px solid var(--schwarz); padding-top: 1rem; }
-.wk-summe p:first-child { display: flex; justify-content: space-between; font-size: 2rem; font-weight: 900; margin: 0; }
-.wk-summe .hinweis { margin: 0 0 1rem; }
-.wk-summe a { color: var(--schwarz); display: inline-block; min-height: 1.5rem; }
+.wk-knopf:focus-visible, .entfernen:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
 .wk-leer { padding: 2rem 0; }
 
 /* ===== Startbereich mit Foto (30.11.2026) =====
@@ -632,21 +614,8 @@ legend { font-weight: 900; padding: 0; }
 .sorte-zahl { font-size: 1.5rem; font-weight: 900; text-align: right; }
 .sorten-wahl .klein { margin: 0.25rem 0 0; }
 
-/* Warenkorb: Gruppen je Erfüllungsart */
-.wk-gruppe { padding: 0 0 1.5rem; max-width: 46rem; }
-.wk-gruppe h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
-.wk-gruppe > .hinweis { margin: 0 0 1rem; }
-.wk-details { display: block; font-weight: 700; }
-.wk-rechnung { margin: 0; }
-.wk-rechnung div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; }
-.wk-rechnung dd { margin: 0; white-space: nowrap; }
-.wk-teilsumme { font-weight: 900; border-top: 1px solid rgba(34, 34, 34, 0.3); }
 
 /* Bestellformular */
-.wk-kasse { max-width: 46rem; margin: 2rem 0; padding: 1.25rem; border: 3px solid var(--schwarz); border-radius: 1.25rem; box-shadow: 6px 6px 0 var(--rot); }
-.wk-kasse fieldset { margin: 0 0 1.5rem; }
-.wk-kasse legend { font-size: 1.5rem; color: var(--rot); margin-bottom: 0.25rem; }
-.wk-kasse .klein { margin: 0 0 0.75rem; }
 .feld { display: grid; gap: 0.25rem; margin: 0 0 1rem; max-width: none; }
 .feld label { font-weight: 700; }
 .feld input, .feld select {
@@ -710,3 +679,74 @@ legend { font-weight: 900; padding: 0; }
 
 /* hidden gilt immer, auch bei Elementen mit display: grid/flex (z. B. inaktive Produktkarte) */
 [hidden] { display: none !important; }
+
+/* Bestellungen in Mein Konto und Verwaltung (seit 02.12.2026) */
+.konto-bestellungen { padding: 0; margin: 0 0 2rem; }
+.bestell-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.bestell-liste h3 { font-size: 1rem; margin: 0 0 0.25rem; }
+.bestell-liste p { margin: 0 0 0.25rem; }
+.admin-tabelle select { font: inherit; min-height: 2.75rem; padding: 0.25rem 0.5rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; background: #FFFFFF; }
+.kasse-konto:empty { display: none; }
+.knopf-reihe { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.gast-hinweis { margin: 0 0 1.5rem; max-width: 50rem; }
+
+/* ===== Warenkorb (03.12.2026): höchstens EIN Kasten (Übersicht). Sonst trennen Linien, Abstände und Überschriften. ===== */
+.wk2-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin: 1rem 0 1.5rem; }
+.wk2-kopf h1 { margin: 0; }
+.wk2-kopf a { color: var(--schwarz); min-height: 1.5rem; display: inline-block; }
+/* Zwei Spalten nur, wenn beide genug Platz haben (rem wächst mit der Schrift, dann rutscht die Übersicht nach unten) */
+.wk2 { display: flex; flex-wrap: wrap; gap: 2rem 3rem; align-items: flex-start; margin: 0 0 2rem; }
+.wk2-links { flex: 999 1 32rem; min-width: 0; container-type: inline-size; }
+.uebersicht { flex: 1 1 20rem; min-width: 0; }
+
+/* Abschnitt je Erfüllungsart: Linie oben, kein Rahmen */
+.schritt { border-top: 3px solid var(--schwarz); padding: 1.25rem 0 0; margin: 0 0 2.5rem; }
+.schritt h2 { font-size: 1.5rem; margin: 0; display: flex; align-items: center; gap: 0.75rem; }
+.nr { flex: none; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+      background: var(--rot); color: var(--creme); font-size: 1rem; font-weight: 900; } /* Creme auf Rot 5,6 : 1 */
+.schritt > .hinweis { margin: 0.25rem 0 1rem; }
+.schritt h3 { font-size: 1rem; color: var(--schwarz); margin: 1.5rem 0 0.25rem; }
+.schritt fieldset { margin: 0; }
+
+/* Artikel: Zeilen mit dünner Trennlinie statt Karten */
+.artikel { list-style: none; margin: 0; padding: 0; }
+.artikel li {
+  max-width: none; display: grid; gap: 0.25rem 1rem; align-items: center; padding: 0.75rem 0;
+  grid-template-columns: 4rem minmax(0, 1fr) auto auto;
+  grid-template-areas: "bild name menge summe" "bild mehr menge summe";
+  border-bottom: 1px solid rgba(34, 34, 34, 0.3);
+}
+.artikel img { grid-area: bild; width: 4rem; height: 4rem; object-fit: cover; border-radius: 0.5rem; }
+.a-name { grid-area: name; align-self: end; margin: 0; }
+.a-name a { color: var(--rot); font-weight: 900; text-decoration: none; }
+.a-name a:hover, .a-name a:focus-visible { text-decoration: underline; }
+.a-mehr { grid-area: mehr; align-self: start; font-size: 0.875rem; margin: 0; }
+.a-mehr .entfernen { margin-left: 0.5rem; }
+.a-menge { grid-area: menge; display: flex; align-items: center; gap: 0.25rem; }
+.a-menge .wk-knopf { flex: none; font-size: 1.25rem; }
+.wk-zahl-zeile { min-width: 2ch; text-align: center; font-weight: 900; }
+.a-summe { grid-area: summe; font-weight: 900; white-space: nowrap; min-width: 5.5rem; text-align: right; margin: 0; }
+.entfernen { background: none; border: 0; padding: 0; min-height: 1.5rem; color: var(--schwarz); text-decoration: underline; font: inherit; cursor: pointer; }
+/* nach Platz in der Spalte statt nach Bildschirmbreite: greift auch bei Schriftvergrößerung */
+@container (max-width: 36rem) {
+  .artikel li { grid-template-columns: 3rem minmax(0, 1fr) auto; grid-template-areas: "bild name name" "bild mehr mehr" ". menge summe"; }
+  .artikel img { width: 3rem; height: 3rem; align-self: start; }
+}
+
+/* Wichtige Hinweise (Gast-Sperre, Fehler beim Absenden): rote Leiste links statt Kasten im Kasten */
+.leiste, .wk2 .wk-fehler { border: 0; border-left: 6px solid var(--rot); border-radius: 0; background: none; padding: 0.25rem 0 0.25rem 1rem; margin: 1rem 0 0; }
+.leiste h3, .wk2 .wk-fehler h3 { font-size: 1rem; color: var(--rot); margin: 0 0 0.25rem; }
+.leiste p { margin: 0 0 0.75rem; }
+.leiste:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+.wk2 .wk-fehler .best-bestellung { margin-top: 0.75rem; }
+
+/* Der eine Kasten: Übersicht mit Summe und Absenden */
+.uebersicht { padding: 1.25rem; border: 3px solid var(--schwarz); border-radius: 1.25rem; box-shadow: 6px 6px 0 var(--rot); background: var(--creme); }
+@media (min-width: 64rem) { .uebersicht { position: sticky; top: 8rem; } }
+.uebersicht h2 { font-size: 1.5rem; margin: 0 0 0.75rem; }
+.wk-rechnung { margin: 0; }
+.wk-rechnung div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; }
+.wk-rechnung dd { margin: 0; white-space: nowrap; }
+.wk-rechnung .gesamt { border-top: 3px solid var(--schwarz); margin-top: 0.5rem; padding-top: 0.5rem; font-size: 1.5rem; font-weight: 900; }
+.uebersicht .klein { margin: 0.5rem 0; }
+.uebersicht .button.gross { display: block; width: 100%; text-align: center; margin: 1rem 0 0.75rem; font-size: 1rem; padding: 1rem; }

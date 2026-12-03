@@ -246,7 +246,7 @@
 
   function anfrage(art, positionen, angaben) {
     var a = {
-      orders: { fulfillment_type: art, customer_id: schnittstellen.login.aktuellesKonto() }, // Login-Platzhalter: leer
+      orders: { fulfillment_type: art }, // Kunde setzt die Datenbank selbst (auth.uid()), nie der Browser
       order_items: positionen.map(function (pos) {
         return {
           product_id: pos.id,
@@ -299,6 +299,41 @@
     return b;
   }
 
+  /* Antwort von place_order → Format der Bestätigung (wie demoAntwort). Namen und Preise kommen aus der Datenbank. */
+  function kurzName(id) { var p = produkt(id); return p ? p.name.replace("Zapi! ", "") : id; }
+  function dbAntwort(r) {
+    var b = {
+      id: r.id, fulfillment_type: r.fulfillment_type, status: r.status,
+      items_cents: r.items_cents, shipping_cents: r.shipping_cents, total_cents: r.total_cents,
+      items: (r.items || []).map(function (i) {
+        var teile = [];
+        if (SET_INHALT[i.product_id]) teile.push(SET_INHALT[i.product_id].map(function (t) { return t.menge + " × " + kurzName(t.id); }).join(", "));
+        if (i.parts.length) teile.push(i.parts.map(function (t) { return t.quantity + " × " + kurzName(t.product_id); }).join(", "));
+        if (i.options.length) teile.push(i.options.map(function (o) { return o.option_name; }).join(", "));
+        return { product_id: i.product_id, product_name: i.product_name, quantity: i.quantity, beschreibung: teile.join(" · ") };
+      })
+    };
+    if (r.fulfillment_type === "pickup") {
+      b.pickup = {
+        machine_id: r.machine_id, location_name: r.pickup_location, pickup_at: r.pickup_at, pickup_code: r.pickup_code,
+        frist_bis: new Date(new Date(r.pickup_at).getTime() + ABHOLFRIST_MIN * 60000).toISOString()
+      };
+    } else {
+      b.shipment = {
+        recipient_first_name: r.recipient_first_name, recipient_last_name: r.recipient_last_name,
+        street: r.street, postal_code: r.postal_code, city: r.city, ship_on: r.ship_on
+      };
+    }
+    return b;
+  }
+  function dbFehler(e) {
+    if (!e) return "Die Bestellung hat nicht geklappt. Bitte versuch es noch einmal.";
+    if (e.code === "42501") return "Bitte melde dich an, um zu bestellen.";
+    if (e.code === "P0001" && e.message) return e.message;   // Prüfregel aus place_order, schon auf Deutsch
+    if (/fetch|network/i.test(e.message || "")) return "Keine Verbindung zum Shop. Prüf dein Internet und versuch es gleich noch einmal.";
+    return "Die Bestellung hat nicht geklappt. Bitte versuch es noch einmal.";
+  }
+
   function bestellungenAufgeben(warenkorb, angaben, jetzt) {
     var positionen = warenkorb.map(bereinige).filter(Boolean);
     var fehler = [];
@@ -312,11 +347,40 @@
     if (g.shipping.length) fehler = fehler.concat(pruefeVersand(angaben && angaben.versand));
     if (fehler.length) return Promise.resolve({ ok: false, fehler: fehler, bestellungen: [] });
 
-    // Je Art eine Bestellung; beide gelingen oder keine (später: zwei Aufrufe, Fehler beim zweiten wird gemeldet)
-    var bestellungen = ["pickup", "shipping"].filter(function (art) { return g[art].length; }).map(function (art) {
-      return demoAntwort(anfrage(art, g[art], angaben), g[art]);
+    var arten = ["pickup", "shipping"].filter(function (art) { return g[art].length; });
+    var db = window.ZapiDb;
+    if (!db) { // ohne Datenbank (Skript fehlt): nur lokale Demo-Antwort
+      return Promise.resolve({ ok: true, fehler: [], erledigt: arten, bestellungen: arten.map(function (art) {
+        return demoAntwort(anfrage(art, g[art], angaben), g[art]);
+      }) });
+    }
+    // Mit Datenbank: nur angemeldet; je Art ein Aufruf von place_order (eine Transaktion je Bestellung).
+    // Scheitert die zweite, bleibt die erste bestehen: erledigt nennt die Arten, die angekommen sind.
+    return db.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) {
+        return { ok: false, login: true, gastMoeglich: !g.shipping.length, erledigt: [], bestellungen: [],
+          fehler: [g.shipping.length ? "Zum Bestellen melde dich an oder registriere dich. Lieferung gibt es nur mit Kundenkonto." : "Melde dich an, registriere dich oder bestell als Gast. Dein Warenkorb bleibt erhalten."] };
+      }
+      if (s.data.session.user.is_anonymous && g.shipping.length) { // Gast: nur Abholung (prüft auch die Datenbank)
+        return { ok: false, erledigt: [], bestellungen: [], fehler: ["Als Gast kannst du nur am Automaten abholen. Für die Lieferung melde dich mit Kundenkonto an oder nimm Box und Party aus dem Warenkorb."] };
+      }
+      var fertig = [], erledigt = [];
+      return arten.reduce(function (kette, art) {
+        return kette.then(function () {
+          return db.rpc("place_order", { anfrage: anfrage(art, g[art], angaben) }).then(function (r) {
+            if (r.error) throw r.error;
+            fertig.push(dbAntwort(r.data));
+            erledigt.push(art);
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        return { ok: true, fehler: [], erledigt: erledigt, bestellungen: fertig };
+      }, function (e) {
+        var text = dbFehler(e);
+        if (erledigt.length) text = "Deine Abholung ist bestellt (siehe unten), die Lieferung aber nicht: " + text;
+        return { ok: false, fehler: [text], erledigt: erledigt, bestellungen: fertig };
+      });
     });
-    return Promise.resolve({ ok: true, fehler: [], bestellungen: bestellungen });
   }
 
   window.ZapiDaten = {

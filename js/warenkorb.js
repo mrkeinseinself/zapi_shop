@@ -188,25 +188,25 @@
   /* ---------- Warenkorb-Seite ---------- */
   var inhalt = document.querySelector(".wk-inhalt");
   var kasse = document.querySelector(".wk-kasse");
+  var istGast = false; // anonym angemeldet: nur Abholung (setzt onAuthStateChange unten)
+  var letzteGruppen = null;
 
-  var GRUPPEN = {
-    pickup: { titel: "Abholung am Automaten", hinweis: "inkl. MwSt. · keine Versandkosten" },
-    shipping: { titel: "Lieferung nach Hause", hinweis: "inkl. MwSt., zzgl. Versand · Versand Montag bis Donnerstag" }
-  };
+  var weiter = document.querySelector(".wk-weiter");
 
+  /* Eine Artikelzeile: kleines Foto, Name, Details mit Entfernen, Menge, Zeilensumme (keine Karte, nur Trennlinie) */
   function zeile(pos) {
     var p = D.produkt(pos.id), name = text(p.name), b = D.beschreibung(pos), k = text(D.schluessel(pos));
     return '<li class="wk-zeile" data-key="' + k + '">' +
-      '<div class="wk-name"><a href="produkte/' + p.id + '.html">' + name + '</a>' +
-        (b ? '<span class="wk-details">' + text(b) + '</span>' : '') +
-        '<span class="klein">' + euro(D.stueckpreis(pos)) + ' je Stück</span></div>' +
-      '<div class="wk-menge" role="group" aria-label="Menge ' + name + '">' +
+      '<img src="bilder/zapi-' + text(p.id) + '.webp" alt="" width="64" height="64" loading="lazy">' +
+      '<p class="a-name"><a href="produkte/' + text(p.id) + '.html">' + name + '</a></p>' +
+      '<p class="a-mehr">' + (b ? '<span class="wk-details">' + text(b) + '</span> · ' : '') + euro(D.stueckpreis(pos)) + ' je Stück ' +
+        '<button type="button" class="entfernen" data-aktion="entfernen" aria-label="' + name + ' entfernen">Entfernen</button></p>' +
+      '<div class="a-menge" role="group" aria-label="Menge ' + name + '">' +
         '<button type="button" class="wk-knopf" data-aktion="minus" aria-label="Menge von ' + name + ' verringern"' + (pos.menge <= 1 ? " disabled" : "") + '>−</button>' +
         '<span class="wk-zahl-zeile">' + pos.menge + '</span>' +
         '<button type="button" class="wk-knopf" data-aktion="plus" aria-label="Menge von ' + name + ' erhöhen"' + (pos.menge >= MAX_MENGE ? " disabled" : "") + '>+</button>' +
       '</div>' +
-      '<p class="wk-zeilensumme">' + euro(D.stueckpreis(pos) * pos.menge) + '</p>' +
-      '<button type="button" class="wk-entfernen" data-aktion="entfernen" aria-label="' + name + ' entfernen">Entfernen</button>' +
+      '<p class="a-summe">' + euro(D.stueckpreis(pos) * pos.menge) + '</p>' +
       '</li>';
   }
 
@@ -214,40 +214,51 @@
     if (!inhalt) return;
     var liste = lies();
     inhalt.setAttribute("aria-busy", "false");
+    if (weiter) weiter.hidden = !liste.length;
     if (!liste.length) {
       inhalt.innerHTML = '<div class="wk-leer"><p>Dein Warenkorb ist leer. Hunger?</p>' +
         '<a class="button gross" href="index.html#produkte">Zu den Zapis</a></div>';
       zeigeKasse({ pickup: [], shipping: [] });
       return;
     }
-    var g = D.teileAuf(liste), arten = ["pickup", "shipping"].filter(function (a) { return g[a].length; });
-    var gesamt = 0, html = "";
-    arten.forEach(function (art, i) {
-      var s = D.summen(art, g[art]);
-      gesamt += s.gesamt;
-      html += '<section class="wk-gruppe" aria-labelledby="wk-titel-' + art + '">' +
-        '<h2 id="wk-titel-' + art + '">' + GRUPPEN[art].titel + '</h2>' +
-        '<p class="hinweis">' + (arten.length > 1 ? "Bestellung " + (i + 1) + " von 2 · " : "") + GRUPPEN[art].hinweis + '</p>' +
-        '<ul class="wk-liste">' + g[art].map(zeile).join("") + '</ul>' +
-        '<dl class="wk-rechnung">' +
-          '<div><dt>Warenwert</dt><dd>' + euro(s.waren) + '</dd></div>' +
-          (art === "shipping" ? '<div><dt>Versand (je Lieferung)</dt><dd>' + euro(s.versand) + '</dd></div>' : '') +
-          '<div class="wk-teilsumme"><dt>Summe ' + GRUPPEN[art].titel + '</dt><dd>' + euro(s.gesamt) + '</dd></div>' +
-        '</dl>' +
-      '</section>';
+    inhalt.innerHTML = "";
+    var g = D.teileAuf(liste);
+    // Artikel in den Abschnitt ihrer Erfüllungsart; sichtbare Abschnitte fortlaufend nummerieren
+    var nr = 0;
+    ["pickup", "shipping"].forEach(function (art) {
+      var teil = kasse && kasse.querySelector('.schritt[data-art="' + art + '"]');
+      if (!teil) return;
+      teil.hidden = !g[art].length;
+      teil.querySelector(".artikel").innerHTML = g[art].map(zeile).join("");
+      if (g[art].length) teil.querySelector(".nr").textContent = String(++nr);
     });
-    html += '<div class="wk-summe">' +
-      '<p><span>Gesamt</span> <strong>' + euro(gesamt) + '</strong></p>' +
-      '<p class="hinweis">' + (g.shipping.length ? "inkl. MwSt. und Versand" : "inkl. MwSt.") + '</p>' +
-      (arten.length > 1 ? '<p class="klein">Abholung und Lieferung gehen als zwei getrennte Bestellungen raus.</p>' : '') +
-      '<p><a href="index.html#produkte">Weiter einkaufen</a></p>' +
-      '</div>';
-    inhalt.innerHTML = html;
     zeigeKasse(g);
   }
 
-  if (inhalt) {
-    inhalt.addEventListener("click", function (e) {
+  /* Übersicht: Summen je Erfüllungsart und Gesamt. Gast: nur was wirklich abgeschickt wird. */
+  function zeigeUebersicht(g, gastSperre) {
+    var ziel = kasse.querySelector(".wk-rechnung"), hinweis = kasse.querySelector(".wk-rechnung-hinweis");
+    if (!ziel) return;
+    var zeilen = "", gesamt = 0, mitVersand = false;
+    var abholung = g.pickup.length ? D.summen("pickup", g.pickup) : null;
+    var lieferung = g.shipping.length ? D.summen("shipping", g.shipping) : null;
+    var lieferungZaehlt = lieferung && !(gastSperre && abholung); // Gast mit Abholung: Lieferung bleibt liegen
+    if (abholung) { zeilen += '<div><dt>Abholung</dt><dd>' + euro(abholung.gesamt) + '</dd></div>'; gesamt += abholung.gesamt; }
+    if (lieferungZaehlt) {
+      zeilen += '<div><dt>Lieferung</dt><dd>' + euro(lieferung.waren) + '</dd></div>' +
+        '<div><dt>Versand</dt><dd>' + euro(lieferung.versand) + '</dd></div>';
+      gesamt += lieferung.gesamt;
+      mitVersand = true;
+    }
+    ziel.innerHTML = zeilen + '<div class="gesamt"><dt>Gesamt</dt><dd>' + euro(gesamt) + '</dd></div>';
+    hinweis.textContent = (mitVersand ? "inkl. MwSt. und Versand." : "inkl. MwSt.") +
+      (abholung && lieferungZaehlt ? " Abholung und Lieferung gehen als zwei Bestellungen raus." : "") +
+      (gastSperre && abholung ? " Die Lieferung bleibt im Warenkorb." : "");
+  }
+
+  // Menge ändern und entfernen (Knöpfe in den Artikelzeilen)
+  if (kasse) {
+    kasse.addEventListener("click", function (e) {
       var k = e.target.closest("[data-aktion]");
       if (!k) return;
       var aktion = k.dataset.aktion, z = k.closest(".wk-zeile"), key = z && z.dataset.key;
@@ -263,8 +274,9 @@
       zeigeWarenkorb();
       melde(t + " Warenkorb: " + anzahl(liste) + " Artikel.");
       // Fokus an sinnvoller Stelle halten, damit Tastaturnutzer nicht am Seitenanfang landen
-      var gleicherKnopf = inhalt.querySelector('.wk-zeile[data-key="' + CSS.escape(key) + '"] [data-aktion="' + aktion + '"]:not([disabled])');
-      (gleicherKnopf || inhalt.querySelector("[data-aktion], .wk-leer a")).focus();
+      var gleicherKnopf = kasse.querySelector('.wk-zeile[data-key="' + CSS.escape(key) + '"] [data-aktion="' + aktion + '"]:not([disabled])');
+      var ersatz = kasse.hidden ? document.querySelector(".wk-leer a") : kasse.querySelector(".schritt:not([hidden]) [data-aktion]");
+      if (gleicherKnopf || ersatz) (gleicherKnopf || ersatz).focus();
     });
   }
 
@@ -301,14 +313,41 @@
   }
   function zeigeKasse(g) {
     if (!kasse) return;
+    letzteGruppen = g;
     fuelleKasse();
     var leer = !g.pickup.length && !g.shipping.length;
     kasse.hidden = leer;
+    // Gast: Lieferung gar nicht erst anbieten, sondern gleich sperren (die Datenbank verbietet sie ohnehin)
+    var gastSperre = istGast && g.shipping.length > 0;
+    var nurLieferung = gastSperre && !g.pickup.length;
+    var box = kasse.querySelector(".kasse-gast-lieferung");
+    box.hidden = !gastSperre;
+    if (gastSperre) {
+      var namen = g.shipping.map(function (pos) { var p = D.produkt(pos.id); return p ? p.name : pos.id; })
+        .filter(function (n, i, a) { return a.indexOf(n) === i; });
+      kasse.querySelector("#gast-lieferung-text").textContent = (nurLieferung
+        ? "Als Gast kannst du " + namen.join(" und ") + " nicht bestellen: Lieferung gibt es nur mit Kundenkonto. Entferne die Lieferung oder melde dich an."
+        : namen.join(" und ") + " liefern wir nur mit Kundenkonto. Als Gast schickst du jetzt nur die Abholung ab, die Lieferung bleibt im Warenkorb – oder du entfernst sie.");
+      kasse.querySelector(".lieferung-entfernen").textContent = namen.join(" und ") + " aus dem Warenkorb entfernen";
+    }
+    // Nichts absendbar: Knopf bleibt fokussierbar, ist aber als gesperrt markiert und nennt den Grund (aria-describedby)
+    var absendenKnopf = kasse.querySelector('button[type="submit"]');
+    if (nurLieferung) {
+      absendenKnopf.setAttribute("aria-disabled", "true");
+      absendenKnopf.setAttribute("aria-describedby", "gast-lieferung-text");
+      absendenKnopf.classList.add("gesperrt");
+    } else {
+      absendenKnopf.removeAttribute("aria-disabled");
+      absendenKnopf.removeAttribute("aria-describedby");
+      absendenKnopf.classList.remove("gesperrt");
+    }
+    absendenKnopf.textContent = gastSperre && g.pickup.length ? "Abholung als Gast absenden" : "Demo-Bestellung absenden";
     [["pickup", ".kasse-abholung"], ["shipping", ".kasse-versand"]].forEach(function (x) {
-      var fs = kasse.querySelector(x[1]), aktiv = g[x[0]].length > 0;
+      var fs = kasse.querySelector(x[1]), aktiv = g[x[0]].length > 0 && !(x[0] === "shipping" && istGast);
       fs.hidden = !aktiv;
       fs.disabled = !aktiv;
     });
+    if (!leer) zeigeUebersicht(g, gastSperre);
     if (g.pickup.length) aktualisiereZeit();
   }
 
@@ -342,12 +381,38 @@
 
   if (kasse) {
     kasse.addEventListener("change", function (e) { if (e.target.name === "automat") aktualisiereZeit(); });
+    var absenden = kasse.querySelector('button[type="submit"]');
     kasse.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (absenden.disabled) return;
+      if (absenden.getAttribute("aria-disabled") === "true") { // gesperrt: zum Grund springen
+        var grund = kasse.querySelector(".kasse-gast-lieferung");
+        if (grund && !grund.hidden) grund.focus();
+        return;
+      }
       var fehlerBox = kasse.querySelector(".wk-fehler");
-      D.bestellungenAufgeben(lies(), angaben()).then(function (erg) {
+      absenden.disabled = true;
+      var knopfText = absenden.textContent;
+      absenden.textContent = "Wird gesendet …";
+      // Gast: nur die Abholung geht raus, die Lieferung bleibt im Warenkorb
+      var auswahl = istGast ? lies().filter(function (pos) { var p = D.produkt(pos.id); return p && p.art === "pickup"; }) : lies();
+      var rest = lies().length - auswahl.length;
+      D.bestellungenAufgeben(auswahl, angaben()).then(function (erg) {
+        absenden.disabled = false;
+        absenden.textContent = knopfText;
+        // Angekommene Bestellungen aus dem Warenkorb nehmen (bei Teilerfolg bleibt der Rest liegen)
+        var erledigt = erg.erledigt || [];
+        if (erledigt.length) {
+          schreib(lies().filter(function (pos) { var p = D.produkt(pos.id); return !p || erledigt.indexOf(p.art) === -1; }));
+          zeigeZaehler();
+          zeigeWarenkorb();
+        }
         if (!erg.ok) {
-          fehlerBox.innerHTML = '<h3>Da fehlt noch was</h3><ul>' + erg.fehler.map(function (f) { return "<li>" + text(f) + "</li>"; }).join("") + "</ul>";
+          fehlerBox.innerHTML = '<h3>' + (erg.login ? (erg.gastMoeglich ? "Wie möchtest du bestellen?" : "Bitte anmelden") : "Da fehlt noch was") + '</h3><ul>' +
+            erg.fehler.map(function (f) { return "<li>" + text(f) + "</li>"; }).join("") + "</ul>" +
+            (erg.login ? '<p class="knopf-reihe"><a class="button" href="konto.html?zurueck=warenkorb">Anmelden oder registrieren</a>' +
+              (erg.gastMoeglich ? ' <button type="button" class="button gast-knopf">Als Gast am Automaten abholen</button>' : "") + '</p>' : "") +
+            (erg.bestellungen.length ? erg.bestellungen.map(bestaetigungHtml).join("") : "");
           fehlerBox.hidden = false;
           fehlerBox.focus();
           return;
@@ -359,17 +424,83 @@
           ziel.innerHTML = (erg.bestellungen.length > 1 ? "<p>Zwei Bestellungen: eine zum Abholen, eine zum Liefern.</p>" : "") +
             erg.bestellungen.map(bestaetigungHtml).join("");
         }
-        schreib([]);
+        if (!rest) schreib([]);
         kasse.reset();
         delete kasse.dataset.gefuellt;
+        delete kasse.dataset.vorbefuellt;
         zeigeZaehler();
         zeigeWarenkorb();
         location.hash = "bestaetigung"; // Bestätigung anzeigen (:target)
         var dialog = document.getElementById("bestaetigung");
         if (dialog) dialog.focus();
-        melde("Demo-Bestellung abgeschickt. Dein Warenkorb ist leer.");
+        melde(rest ? "Abholung bestellt. Die Lieferung liegt noch im Warenkorb." : "Demo-Bestellung abgeschickt. Dein Warenkorb ist leer.");
       });
     });
+
+    // Gast: Lieferartikel mit einem Klick entfernen, danach Fokus auf den Absenden-Knopf (oder den leeren Warenkorb)
+    kasse.addEventListener("click", function (e) {
+      if (!e.target.closest(".lieferung-entfernen")) return;
+      var vorher = lies();
+      var bleibt = vorher.filter(function (pos) { var p = D.produkt(pos.id); return p && p.art === "pickup"; });
+      schreib(bleibt);
+      zeigeZaehler();
+      zeigeWarenkorb();
+      var weg = vorher.filter(function (pos) { return bleibt.indexOf(pos) === -1; })
+        .map(function (pos) { var p = D.produkt(pos.id); return p ? p.name : pos.id; })
+        .filter(function (n, i, a) { return a.indexOf(n) === i; });
+      melde(weg.join(" und ") + " entfernt. Warenkorb: " + anzahl(bleibt) + " Artikel.");
+      var ziel = bleibt.length ? kasse.querySelector('button[type="submit"]') : (document.querySelector(".wk-leer a") || document.querySelector("#inhalt h1"));
+      if (ziel) { if (ziel.tagName === "H1" && !ziel.hasAttribute("tabindex")) ziel.setAttribute("tabindex", "-1"); ziel.focus(); }
+    });
+
+    // Als Gast bestellen: anonyme Anmeldung bei Supabase, danach dieselbe Bestellung noch einmal absenden
+    kasse.addEventListener("click", function (e) {
+      var k = e.target.closest(".gast-knopf");
+      if (!k || !window.ZapiDb) return;
+      k.disabled = true;
+      k.textContent = "Moment …";
+      window.ZapiDb.auth.signInAnonymously().then(function (r) {
+        if (r.error) {
+          k.disabled = false;
+          k.textContent = "Als Gast am Automaten abholen";
+          var box = kasse.querySelector(".wk-fehler");
+          box.innerHTML = "<h3>Als Gast geht es gerade nicht</h3><ul><li>" + text(/rate|limit/i.test(r.error.message || "") ?
+            "Zu viele Gast-Bestellungen von deinem Anschluss. Bitte später noch einmal oder mit Kundenkonto." :
+            "Bitte versuch es gleich noch einmal oder melde dich an.") + "</li></ul>";
+          box.focus();
+          return;
+        }
+        kasse.requestSubmit();
+      });
+    });
+
+    // Anmeldung: Hinweis über dem Knopf, Lieferadresse aus „Mein Konto“ vorausfüllen (nur leere Felder)
+    var kontoHinweis = kasse.querySelector(".kasse-konto");
+    if (window.ZapiDb && kontoHinweis) {
+      window.ZapiDb.auth.onAuthStateChange(function (_, sitzung) {
+        var warGast = istGast;
+        istGast = !!(sitzung && sitzung.user.is_anonymous);
+        if (warGast !== istGast && letzteGruppen) zeigeKasse(letzteGruppen);
+        setTimeout(function () {
+          kontoHinweis.textContent = "";
+          if (!sitzung) return; // Anmelden oder als Gast: erscheint beim Absenden im Hinweiskasten
+          if (sitzung.user.is_anonymous) {
+            kontoHinweis.textContent = "Du bestellst als Gast: nur Abholung am Automaten. Deine Bestellung siehst du in diesem Browser unter „Mein Konto“, solange du dich nicht abmeldest.";
+            return;
+          }
+          window.ZapiDb.from("profiles").select("first_name, last_name, street, postal_code, city").eq("id", sitzung.user.id).maybeSingle().then(function (r) {
+            var p = r.data || {};
+            kontoHinweis.textContent = "Du bestellst als " + ([p.first_name, p.last_name].filter(Boolean).join(" ") || sitzung.user.email) + ". Deine Bestellung siehst du danach unter „Mein Konto“.";
+            if (kasse.dataset.vorbefuellt) return;
+            var f = kasse.elements;
+            [["vorname", p.first_name], ["nachname", p.last_name], ["strasse", p.street], ["plz", p.postal_code], ["ort", p.city]].forEach(function (x) {
+              if (x[1] && !f[x[0]].value) f[x[0]].value = x[1];
+            });
+            kasse.dataset.vorbefuellt = "1";
+          });
+        }, 0);
+      });
+    }
   }
 
   /* ---------- Aktuell halten: Laden, Zurück-Taste (bfcache), anderer Tab ---------- */

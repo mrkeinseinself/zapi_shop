@@ -52,49 +52,78 @@
       </ol>
     </nav>
 
-    <h1>Dein Warenkorb</h1>
+    <div class="wk2-kopf">
+      <h1>Dein Warenkorb</h1>
+      <a class="wk-weiter" href="index.html#produkte" hidden>Weiter einkaufen</a>
+    </div>
 
-    <!-- Wird von js/warenkorb.js aus dem lokalen Speicher gefüllt -->
-    <div class="wk-inhalt" aria-live="polite" aria-busy="true">
+    <!-- Leerer Warenkorb (js/warenkorb.js) -->
+    <div class="wk-inhalt" aria-busy="true">
       <noscript><p>Der Warenkorb braucht JavaScript.</p></noscript>
     </div>
 
-    <!-- Bestellformular: Teile erscheinen je nach Erfüllungsart im Warenkorb (js/warenkorb.js) -->
-    <form class="wk-kasse" novalidate hidden aria-labelledby="kasse-titel">
-      <h2 id="kasse-titel">Fast fertig</h2>
+    <!-- Warenkorb und Bestellung in einem: je Erfüllungsart ein Abschnitt mit Artikeln und den passenden Angaben,
+         rechts (Handy: unten) die Übersicht als einziger Kasten. Artikel und Summen füllt js/warenkorb.js. -->
+    <form class="wk-kasse wk2" novalidate hidden aria-label="Warenkorb und Bestellung">
+      <div class="wk2-links">
 
-      <fieldset class="kasse-abholung" hidden disabled>
-        <legend>Abholung am Automaten</legend>
-        <p class="klein">Unsere Automaten haben rund um die Uhr offen. Bestell so früh, wie du willst.</p>
-        <div class="automaten-wahl" role="radiogroup" aria-label="Automat"></div>
-        <p class="feld">
-          <label for="wunschzeit">Deine Wunschzeit</label>
-          <input type="datetime-local" id="wunschzeit" name="wunschzeit" step="300" required aria-describedby="wunschzeit-hilfe">
-          <span class="klein" id="wunschzeit-hilfe">Frühestens in 5 Minuten. Abholen kannst du bis 10 Minuten nach deiner Zeit.</span>
-        </p>
-      </fieldset>
+        <section class="schritt" data-art="pickup" aria-labelledby="wk-titel-pickup" hidden>
+          <h2 id="wk-titel-pickup"><span class="nr" aria-hidden="true">1</span> Abholung am Automaten</h2>
+          <p class="hinweis">inkl. MwSt. · keine Versandkosten</p>
+          <ul class="artikel"></ul>
+          <fieldset class="kasse-abholung" disabled>
+            <legend><h3>Wo holst du ab?</h3></legend>
+            <div class="automaten-wahl"></div>
+            <p class="feld">
+              <label for="wunschzeit">Wann? Deine Wunschzeit</label>
+              <input type="datetime-local" id="wunschzeit" name="wunschzeit" step="300" required aria-describedby="wunschzeit-hilfe">
+              <span class="klein" id="wunschzeit-hilfe">Rund um die Uhr. Frühestens in 5 Minuten, abholen bis 10 Minuten danach.</span>
+            </p>
+          </fieldset>
+        </section>
 
-      <fieldset class="kasse-versand" hidden disabled>
-        <legend>Lieferung nach Hause</legend>
-        <div class="feld-raster">
-          <p class="feld"><label for="vorname">Vorname</label><input id="vorname" name="vorname" autocomplete="given-name" maxlength="100" required></p>
-          <p class="feld"><label for="nachname">Nachname</label><input id="nachname" name="nachname" autocomplete="family-name" maxlength="100" required></p>
-          <p class="feld feld-breit"><label for="strasse">Straße und Hausnummer</label><input id="strasse" name="strasse" autocomplete="street-address" required></p>
-          <p class="feld"><label for="plz">Postleitzahl</label><input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required></p>
-          <p class="feld"><label for="ort">Ort</label><input id="ort" name="ort" autocomplete="address-level2" required></p>
-          <p class="feld feld-breit"><label for="versandtag">Versandtag</label><select id="versandtag" name="versandtag" aria-describedby="versandtag-hilfe"></select>
-            <span class="klein" id="versandtag-hilfe">Wir verschicken Montag bis Donnerstag, damit nichts übers Wochenende liegt.</span></p>
-        </div>
-      </fieldset>
+        <section class="schritt" data-art="shipping" aria-labelledby="wk-titel-shipping" hidden>
+          <h2 id="wk-titel-shipping"><span class="nr" aria-hidden="true">2</span> Lieferung nach Hause</h2>
+          <p class="hinweis">inkl. MwSt., zzgl. Versand · wir verschicken Montag bis Donnerstag</p>
+          <ul class="artikel"></ul>
+          <fieldset class="kasse-versand" disabled>
+            <legend><h3>Wohin liefern wir?</h3></legend>
+            <div class="feld-raster">
+              <p class="feld"><label for="vorname">Vorname</label><input id="vorname" name="vorname" autocomplete="given-name" maxlength="100" required></p>
+              <p class="feld"><label for="nachname">Nachname</label><input id="nachname" name="nachname" autocomplete="family-name" maxlength="100" required></p>
+              <p class="feld feld-breit"><label for="strasse">Straße und Hausnummer</label><input id="strasse" name="strasse" autocomplete="street-address" required></p>
+              <p class="feld"><label for="plz">Postleitzahl</label><input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required></p>
+              <p class="feld"><label for="ort">Ort</label><input id="ort" name="ort" autocomplete="address-level2" required></p>
+              <p class="feld feld-breit"><label for="versandtag">Versandtag</label><select id="versandtag" name="versandtag" aria-describedby="versandtag-hilfe"></select>
+                <span class="klein" id="versandtag-hilfe">Wir verschicken Montag bis Donnerstag, damit nichts übers Wochenende liegt.</span></p>
+            </div>
+          </fieldset>
 
-      <div class="wk-fehler" role="alert" tabindex="-1" hidden></div>
+          <!-- Gast: Lieferung nur mit Kundenkonto (rote Leiste statt Kasten) -->
+          <div class="kasse-gast-lieferung leiste" id="gast-lieferung" tabindex="-1" hidden>
+            <h3 id="gast-lieferung-titel">Lieferung nur mit Kundenkonto</h3>
+            <p id="gast-lieferung-text">Box und Party liefern wir nur an Kundinnen und Kunden mit Konto.</p>
+            <p class="knopf-reihe">
+              <button type="button" class="button lieferung-entfernen">Lieferung aus dem Warenkorb entfernen</button>
+              <a class="button" href="konto.html?zurueck=warenkorb">Anmelden oder registrieren</a>
+            </p>
+          </div>
+        </section>
+      </div>
 
-      <p class="klein">Anmelden mit Kundenkonto kommt bald. In der Demo bestellst du ohne Konto. Deine Angaben werden nicht gespeichert und nicht gesendet.</p>
-      <button type="submit" class="button gross">Demo-Bestellung absenden</button>
-      <p class="klein">Das ist nur eine Demo: Es wird nichts bestellt und nichts bezahlt.</p>
+      <!-- Der einzige Kasten: Übersicht mit Summe und Absenden -->
+      <aside class="uebersicht" aria-labelledby="uebersicht-titel">
+        <h2 id="uebersicht-titel">Deine Bestellung</h2>
+        <dl class="wk-rechnung"></dl>
+        <p class="klein wk-rechnung-hinweis"></p>
+        <div class="wk-fehler" role="alert" tabindex="-1" hidden></div>
+        <p class="klein kasse-konto"></p>
+        <button type="submit" class="button gross">Demo-Bestellung absenden</button>
+        <p class="klein">Demo-Shop: Deine Bestellung wird gespeichert, aber nicht gebacken, nicht geliefert und nicht bezahlt.</p>
+      </aside>
     </form>
 
-    <p class="klein">Demo-Shop: keine echte Bestellung, keine Zahlung. Gespeichert werden nur die Artikel, und nur in diesem Browser.</p>
+    <p class="klein">Demo-Shop: keine echte Bestellung, keine Zahlung. Dein Warenkorb liegt nur in diesem Browser; abgeschickte Demo-Bestellungen speichert der Shop zu deinem Konto.</p>
   </div>
 </main>
 
@@ -129,7 +158,7 @@
   <div class="box">
     <h2 id="best-titel">Danke! Demo-Bestellung angekommen.</h2>
     <div class="best-inhalt"></div>
-    <p>Das war nur eine Demo: Es gibt keine echte Bestellung, keine Zahlung und keine echte PIN. Dein Warenkorb ist jetzt leer.</p>
+    <p>Das war nur eine Demo: Nichts wird gebacken, geliefert oder bezahlt, die PIN öffnet keinen Automaten. Deine Bestellung findest du unter <a href="konto.html">Mein Konto</a>.</p>
     <a class="button" href="index.html#produkte">Zurück zu den Zapis</a>
   </div>
 </div>

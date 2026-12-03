@@ -109,7 +109,8 @@
     <div id="bereich-konto" hidden>
       <p class="konto-hallo" id="konto-hallo"></p>
       <p class="konto-meldung" id="konto-meldung" role="status"></p>
-      <div class="konto-raster">
+      <p class="konto-box gast-hinweis" id="gast-hinweis" hidden>Du bist als <strong>Gast</strong> unterwegs: Du kannst am Automaten abholen, deine Bestellungen siehst du hier. Name und Adresse speichern wir für Gäste nicht. Achtung: Nach dem Abmelden sind deine Gast-Bestellungen hier nicht mehr zu sehen – merk dir Nummer und PIN.</p>
+      <div class="konto-raster" id="konto-formulare">
         <section class="konto-box" aria-labelledby="titel-daten">
           <h2 id="titel-daten">Deine Daten</h2>
           <dl class="konto-daten">
@@ -155,6 +156,10 @@
           </form>
         </section>
       </div>
+      <section class="konto-bestellungen" aria-labelledby="titel-bestellungen">
+        <h2 id="titel-bestellungen">Meine Bestellungen</h2>
+        <div id="bestell-liste"><p class="klein">Bestellungen werden geladen …</p></div>
+      </section>
       <p><button class="button" type="button" id="abmelden">Abmelden</button></p>
     </div>
   </div>

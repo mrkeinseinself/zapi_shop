@@ -73,6 +73,10 @@
   }
 
   function ladeProfil() {
+    var gast = !!nutzer.is_anonymous;
+    $("gast-hinweis").hidden = !gast;
+    $("konto-formulare").hidden = gast;   // Gäste ändern kein Profil (die Datenbank verbietet es ohnehin)
+    if (gast) { $("konto-hallo").textContent = "Hallo Gast! Schön, dass du da bist."; return Promise.resolve(); }
     $("zeige-email").textContent = nutzer.email || "";
     return db.from("profiles").select("first_name, last_name, street, postal_code, city").eq("id", nutzer.id).maybeSingle()
       .then(function (r) {
@@ -88,6 +92,42 @@
         fa.elements.plz.value = p.postal_code || "";
         fa.elements.ort.value = p.city || "";
       });
+  }
+
+  /* ---------- Meine Bestellungen (RLS: nur eigene) ---------- */
+  var STATUS = { received: "Eingegangen", completed: "Abgeschlossen", cancelled: "Storniert" };
+  var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+  var zeit = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  var tag = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+  function ladeBestellungen() {
+    var ziel = $("bestell-liste");
+    return db.from("orders")
+      .select("id, created_at, fulfillment_type, status, total_cents, pickup_location, pickup_at, pickup_code, city, ship_on, order_items(product_name, quantity)")
+      .order("created_at", { ascending: false }).limit(20)
+      .then(function (r) {
+        ziel.textContent = "";
+        if (r.error) { ziel.appendChild(el("p", "Deine Bestellungen laden gerade nicht.", "klein")); return; }
+        if (!r.data.length) { ziel.appendChild(el("p", "Noch keine Bestellung. Zeit für einen Zapi!", "klein")); return; }
+        var ul = el("ul", null, "bestell-liste");
+        r.data.forEach(function (b) {
+          var li = el("li", null, "konto-box");
+          li.appendChild(el("h3", "Nr. " + b.id + " · " + (b.fulfillment_type === "pickup" ? "Abholung" : "Lieferung") + " · " + (STATUS[b.status] || b.status)));
+          li.appendChild(el("p", (b.order_items || []).map(function (i) { return i.quantity + " × " + i.product_name; }).join(", ")));
+          var info = b.fulfillment_type === "pickup"
+            ? b.pickup_location + ", " + zeit.format(new Date(b.pickup_at)) + " Uhr · Demo-PIN " + b.pickup_code
+            : "Lieferung nach " + b.city + ", Versand am " + tag.format(new Date(b.ship_on + "T12:00:00"));
+          li.appendChild(el("p", info, "klein"));
+          li.appendChild(el("p", "Summe " + euro.format(b.total_cents / 100) + " · bestellt am " + zeit.format(new Date(b.created_at)), "klein"));
+          ul.appendChild(li);
+        });
+        ziel.appendChild(ul);
+      });
+  }
+  function el(tagName, text, klasse) {
+    var e = document.createElement(tagName);
+    if (text !== null && text !== undefined) e.textContent = text;
+    if (klasse) e.className = klasse;
+    return e;
   }
 
   // Speichern und prüfen, ob die Datenbank wirklich genau eine Zeile geändert hat
@@ -189,9 +229,13 @@
       nutzer = sitzung ? sitzung.user : null;
       zeigeBereich();
       // Supabase empfiehlt: im Rückruf keine weiteren Supabase-Aufrufe direkt abwarten
-      if (nutzer && nutzer.id !== vorher) setTimeout(ladeProfil, 0);
+      if (nutzer && nutzer.id !== vorher) setTimeout(function () { ladeProfil(); ladeBestellungen(); }, 0);
       if (ereignis === "SIGNED_OUT") $("an-email").focus();
-      if (ereignis === "SIGNED_IN" && !vorher) $("konto-titel").focus();
+      if (ereignis === "SIGNED_IN" && !vorher) {
+        // Vom Warenkorb gekommen? Dann nach dem Anmelden dorthin zurück (nur dieses eine feste Ziel)
+        if (new URLSearchParams(location.search).get("zurueck") === "warenkorb") { location.href = "warenkorb.html"; return; }
+        $("konto-titel").focus();
+      }
     });
   }
 

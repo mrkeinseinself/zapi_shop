@@ -100,6 +100,52 @@
       });
   }
 
+  /* ---------- Bestellungen: Status ändern (Spaltenrecht nur auf status) ---------- */
+  var STATUS = { received: "Eingegangen", completed: "Abgeschlossen", cancelled: "Storniert" };
+  var geld = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+  var zeitpunkt = new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short" });
+  function bestellZeile(b) {
+    var tr = document.createElement("tr");
+    var th = el("th", String(b.id)); th.scope = "row";
+    tr.appendChild(th);
+    tr.appendChild(el("td", zeitpunkt.format(new Date(b.created_at))));
+    tr.appendChild(el("td", b.fulfillment_type === "pickup" ? "Abholung " + (b.pickup_location || "") : "Lieferung " + (b.city || "")));
+    tr.appendChild(el("td", (b.order_items || []).map(function (i) { return i.quantity + " × " + i.product_name; }).join(", ")));
+    tr.appendChild(el("td", geld.format(b.total_cents / 100)));
+    var tdS = document.createElement("td");
+    var ls = el("label", "Status Bestellung " + b.id, "unsichtbar"); ls.htmlFor = "status-" + b.id;
+    var sel = document.createElement("select"); sel.id = "status-" + b.id;
+    Object.keys(STATUS).forEach(function (k) { var o = el("option", STATUS[k]); o.value = k; if (k === b.status) o.selected = true; sel.appendChild(o); });
+    tdS.appendChild(ls); tdS.appendChild(sel);
+    tr.appendChild(tdS);
+    var tdK = document.createElement("td");
+    var knopf = el("button", "Speichern", "button"); knopf.type = "button";
+    knopf.setAttribute("aria-label", "Bestellung " + b.id + " speichern");
+    tdK.appendChild(knopf);
+    tr.appendChild(tdK);
+    knopf.addEventListener("click", function () {
+      knopf.disabled = true;
+      db.from("orders").update({ status: sel.value }).eq("id", b.id).select("id, status").then(function (r) {
+        knopf.disabled = false;
+        if (r.error) { meldung("Bestellung " + b.id + ": nicht gespeichert (" + (r.error.code === "42501" ? "keine Berechtigung" : "Fehler der Datenbank") + ")."); return; }
+        if (!r.data || r.data.length !== 1) { meldung("Bestellung " + b.id + ": nicht gespeichert. Die Datenbank hat keine Zeile geändert."); return; }
+        meldung("Bestellung " + b.id + ": Status „" + STATUS[r.data[0].status] + "“ gespeichert.");
+      });
+    });
+    return tr;
+  }
+  function ladeBestellungen() {
+    return db.from("orders").select("id, created_at, fulfillment_type, status, total_cents, pickup_location, city, order_items(product_name, quantity)")
+      .order("created_at", { ascending: false }).limit(50)
+      .then(function (r) {
+        if (r.error) throw r.error;
+        var tb = $("bestell-zeilen");
+        tb.textContent = "";
+        if (!r.data.length) { var tr0 = document.createElement("tr"); var td0 = el("td", "Noch keine Bestellungen."); td0.colSpan = 7; tr0.appendChild(td0); tb.appendChild(tr0); return; }
+        r.data.forEach(function (b) { tb.appendChild(bestellZeile(b)); });
+      });
+  }
+
   /* ---------- Kundenkonten (nur lesen) ---------- */
   function ladeKunden() {
     return db.from("profiles").select("first_name, last_name, city, role, created_at").order("created_at")
@@ -128,7 +174,7 @@
     geladenFuer = sitzung.user.id;
     db.rpc("is_admin").then(function (r) {
       if (r.error || r.data !== true) { zeige("kein"); return; }
-      return Promise.all([ladeProdukte(), ladeKunden()]).then(function () { zeige("admin"); });
+      return Promise.all([ladeProdukte(), ladeBestellungen(), ladeKunden()]).then(function () { zeige("admin"); });
     }).catch(function () {
       $("admin-laden").hidden = false;
       $("admin-laden").textContent = "Die Daten laden gerade nicht. Bitte lade die Seite neu.";
