@@ -823,3 +823,6 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 /* Demo-Hinweis an Formularen mit persönlichen Angaben (Rechtsprüfung 04.12.2026, F2/F5) */
 .demo-hinweis { margin: 0 0 1rem; padding: 0.5rem 0.75rem; background: #FFFFFF; color: var(--schwarz);
   border: 2px solid var(--schwarz); border-left: 8px solid var(--rot); border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.5; }
+/* Lieferadresse aus dem Konto (04.12.2026): Adresse zeigen, Felder erst nach „An eine andere Adresse liefern“ */
+.konto-adresse { margin: 0 0 1rem; }
+.konto-adresse p { margin: 0 0 0.5rem; }

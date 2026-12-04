@@ -92,12 +92,19 @@
           <fieldset class="kasse-versand" disabled>
             <legend><h3>Wohin liefern wir?</h3></legend>
             <p class="demo-hinweis"><strong>Demo:</strong> Bitte keine echten Daten eingeben. Nimm einen Fantasienamen und eine Test-Adresse.</p>
-            <div class="feld-raster">
+            <!-- Angemeldet mit vollständiger Adresse im Konto: Adresse zeigen, Felder erst nach „andere Adresse“ (js/warenkorb.js) -->
+            <div class="konto-adresse" hidden>
+              <p><strong>Lieferung an die Adresse aus deinem Konto:</strong><br><span class="konto-adresse-text"></span></p>
+              <label class="wahl-zeile"><input type="checkbox" id="andere-adresse" aria-controls="adress-felder"> An eine andere Adresse liefern</label>
+            </div>
+            <div class="feld-raster adress-felder" id="adress-felder">
               <p class="feld"><label for="vorname">Vorname</label><input id="vorname" name="vorname" autocomplete="given-name" maxlength="100" required></p>
               <p class="feld"><label for="nachname">Nachname</label><input id="nachname" name="nachname" autocomplete="family-name" maxlength="100" required></p>
               <p class="feld feld-breit"><label for="strasse">Straße und Hausnummer</label><input id="strasse" name="strasse" autocomplete="street-address" required></p>
               <p class="feld"><label for="plz">Postleitzahl</label><input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" required></p>
               <p class="feld"><label for="ort">Ort</label><input id="ort" name="ort" autocomplete="address-level2" required></p>
+            </div>
+            <div class="feld-raster">
               <p class="feld feld-breit"><label for="versandtag">Versandtag</label><select id="versandtag" name="versandtag" aria-describedby="versandtag-hilfe"></select>
                 <span class="klein" id="versandtag-hilfe">Wir verschicken Montag bis Donnerstag, damit nichts übers Wochenende liegt.</span></p>
             </div>

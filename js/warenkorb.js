@@ -438,6 +438,40 @@
     });
   }
 
+  /* Lieferadresse: Adresse aus „Mein Konto“ oder eine andere (Checkbox). Die Felder bleiben im Formular,
+     sind aber ausgeblendet und mit der Konto-Adresse gefüllt, solange die Checkbox aus ist. */
+  var ADRESSE = [["vorname", "first_name"], ["nachname", "last_name"], ["strasse", "street"], ["plz", "postal_code"], ["ort", "city"]];
+  var kontoAdresse = null;
+  function adresseAnwenden() {
+    if (!kasse) return;
+    var box = kasse.querySelector(".konto-adresse"), felder = kasse.querySelector(".adress-felder"), cb = kasse.querySelector("#andere-adresse");
+    if (!box || !felder || !cb) return;
+    if (!kontoAdresse) { box.hidden = true; felder.hidden = false; cb.checked = false; return; }
+    var a = kontoAdresse;
+    box.querySelector(".konto-adresse-text").textContent = a.first_name + " " + a.last_name + ", " + a.street + ", " + a.postal_code + " " + a.city;
+    box.hidden = false;
+    felder.hidden = !cb.checked;
+    if (!cb.checked) {
+      var f = kasse.elements;
+      ADRESSE.forEach(function (x) { f[x[0]].value = a[x[1]]; f[x[0]].removeAttribute("aria-invalid"); });
+    }
+  }
+  // Nach einem Fehler: leere oder falsche Pflichtfelder markieren (rote Umrandung, aria-invalid), versteckte Adresse aufklappen
+  function markiereFelder() {
+    var erstes = null;
+    kasse.querySelectorAll("fieldset:not([disabled]) input[required], fieldset:not([disabled]) select[required]").forEach(function (el) {
+      var falsch = !el.value.trim() || !el.checkValidity();
+      if (falsch) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+      if (falsch && !erstes) erstes = el;
+    });
+    var felder = kasse.querySelector(".adress-felder");
+    if (erstes && felder && felder.hidden && felder.contains(erstes)) {
+      kasse.querySelector("#andere-adresse").checked = true;
+      felder.hidden = false;
+    }
+    return erstes;
+  }
+
   var kasseGezaehlt = false;
   function kasseBegonnen() {
     if (kasseGezaehlt) return;
@@ -451,6 +485,16 @@
     kasse.addEventListener("input", function (e) { if (e.target.closest("fieldset.kasse-abholung, fieldset.kasse-versand")) kasseBegonnen(); });
     kasse.addEventListener("change", function (e) { if (e.target.closest("fieldset.kasse-abholung, fieldset.kasse-versand")) kasseBegonnen(); });
     var absenden = kasse.querySelector('button[type="submit"]');
+    var andere = kasse.querySelector("#andere-adresse");
+    if (andere) andere.addEventListener("change", function () {
+      if (andere.checked) {
+        var f = kasse.elements;
+        ADRESSE.forEach(function (x) { f[x[0]].value = ""; });
+        kasse.querySelector(".adress-felder").hidden = false;
+        f.vorname.focus();
+      } else adresseAnwenden();
+    });
+    kasse.addEventListener("input", function (e) { if (e.target.getAttribute("aria-invalid") === "true" && e.target.checkValidity() && e.target.value.trim()) e.target.removeAttribute("aria-invalid"); });
     kasse.addEventListener("submit", function (e) {
       e.preventDefault();
       if (absenden.disabled) return;
@@ -490,6 +534,7 @@
             ]));
           }
           (erg.bestellungen || []).forEach(function (b) { fehlerBox.appendChild(bestaetigung(b)); });
+          if (!erg.login) markiereFelder();
           fehlerBox.hidden = false;
           fehlerBox.focus();
           return;
@@ -504,6 +549,7 @@
         }
         if (!rest) schreib([]);
         kasse.reset();
+        adresseAnwenden();
         delete kasse.dataset.gefuellt;
         delete kasse.dataset.vorbefuellt;
         zeigeZaehler();
@@ -565,6 +611,7 @@
         if (warGast !== istGast && letzteGruppen) zeigeKasse(letzteGruppen);
         setTimeout(function () {
           kontoHinweis.textContent = "";
+          if (!sitzung || sitzung.user.is_anonymous) { kontoAdresse = null; adresseAnwenden(); }
           if (!sitzung) return; // Anmelden oder als Gast: erscheint beim Absenden im Hinweiskasten
           if (sitzung.user.is_anonymous) {
             kontoHinweis.textContent = "Du bestellst als Gast: nur Abholung am Automaten. Deine Bestellung siehst du in diesem Browser unter „Mein Konto“, solange du dich nicht abmeldest.";
@@ -573,12 +620,15 @@
           window.ZapiDb.from("profiles").select("first_name, last_name, street, postal_code, city").eq("id", sitzung.user.id).maybeSingle().then(function (r) {
             var p = r.data || {};
             kontoHinweis.textContent = "Du bestellst als " + ([p.first_name, p.last_name].filter(Boolean).join(" ") || sitzung.user.email) + ". Deine Bestellung siehst du danach unter „Mein Konto“.";
-            if (kasse.dataset.vorbefuellt) return;
-            var f = kasse.elements;
-            [["vorname", p.first_name], ["nachname", p.last_name], ["strasse", p.street], ["plz", p.postal_code], ["ort", p.city]].forEach(function (x) {
-              if (x[1] && !f[x[0]].value) f[x[0]].value = x[1];
-            });
+            // Vollständige Adresse im Konto: zeigen statt Felder; sonst Felder (mit dem, was schon da ist) direkt anzeigen
+            var komplett = [p.first_name, p.last_name, p.street, p.postal_code, p.city].every(function (x) { return x && String(x).trim(); });
+            kontoAdresse = komplett ? p : null;
+            if (!komplett && !kasse.dataset.vorbefuellt) {
+              var f = kasse.elements;
+              ADRESSE.forEach(function (x) { if (p[x[1]] && !f[x[0]].value) f[x[0]].value = p[x[1]]; });
+            }
             kasse.dataset.vorbefuellt = "1";
+            adresseAnwenden();
           });
         }, 0);
       });
