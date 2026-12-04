@@ -33,6 +33,7 @@
     $("kein-zugriff").hidden = zustand !== "kein";
     $("admin-bereich").hidden = zustand !== "admin";
     document.title = (zustand === "admin" ? "Verwaltung" : "Kein Zugriff") + " (Demo-Shop)";
+    if (zustand === "admin") document.dispatchEvent(new CustomEvent("zapi:admin")); // Tab „Statistik“ (js/admin-statistik.js)
   }
 
   /* ---------- Produkte ---------- */

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Dein Konto (Demo-Shop)</title>
 <meta name="description" content="Anmelden, registrieren und dein Konto im Zapi! Demo-Shop.">
 <meta name="robots" content="noindex">
@@ -16,6 +17,8 @@
 <script src="js/supabase-config.js" defer></script>
 <script src="js/shop-daten.js" defer></script>
 <script src="js/datenbank.js" defer></script>
+<script src="js/einwilligung.js" defer></script>
+<script src="js/statistik.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
 <script src="js/konto.js" defer></script>
 </head>
@@ -78,8 +81,8 @@
 
       <section class="konto-box" aria-labelledby="titel-registrieren">
         <h2 id="titel-registrieren">Neu hier? Registrieren</h2>
-        <p class="klein">Demo-Shop: Nimm eine Test-Adresse. Wir verschicken keine E-Mails.</p>
-        <form id="form-registrieren" novalidate>
+        <p class="demo-hinweis" id="re-demo"><strong>Demo:</strong> Bitte keine echten Daten eingeben. Nimm einen Fantasienamen und eine Test-E-Mail. Wir verschicken keine E-Mails.</p>
+        <form id="form-registrieren" novalidate aria-describedby="re-demo">
           <div class="formular-fehler wk-fehler" role="alert" tabindex="-1" hidden></div>
           <div class="feld-raster">
             <div class="feld">
@@ -100,6 +103,7 @@
             <input id="re-passwort" name="passwort" type="password" autocomplete="new-password" minlength="8" required aria-describedby="re-passwort-hilfe">
             <p class="klein" id="re-passwort-hilfe">Mindestens 8 Zeichen.</p>
           </div>
+          <p class="klein">Was wir mit deinen Angaben machen und wann wir sie löschen, steht in der <a href="datenschutz.html#konto">Datenschutzerklärung</a>.</p>
           <button class="button gross" type="submit">Konto anlegen</button>
         </form>
       </section>
@@ -136,6 +140,7 @@
         <section class="konto-box" aria-labelledby="titel-adresse">
           <h2 id="titel-adresse">Deine Adresse</h2>
           <p class="klein">Für die Lieferung nach Hause. Alle drei Felder füllen oder alle leer lassen.</p>
+          <p class="demo-hinweis"><strong>Demo:</strong> Bitte keine echten Daten eingeben. Nimm einen Fantasienamen und eine Test-Adresse.</p>
           <form id="form-adresse" novalidate>
             <div class="formular-fehler wk-fehler" role="alert" tabindex="-1" hidden></div>
             <div class="feld">
@@ -170,7 +175,7 @@
     <nav aria-label="Rechtliches">
       <ul>
         <li><a href="#platzhalter-info">Impressum</a></li>
-        <li><a href="#platzhalter-info">Datenschutz</a></li>
+        <li><a href="datenschutz.html">Datenschutz</a></li>
         <li><a href="#platzhalter-info">AGB</a></li>
         <li><a href="#platzhalter-info">Widerrufsbelehrung</a></li>
         <li><a href="#platzhalter-info">Versand &amp; Zahlung</a></li>

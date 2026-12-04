@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Verwaltung (Demo-Shop)</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -15,8 +16,11 @@
 <script src="js/supabase-config.js" defer></script>
 <script src="js/shop-daten.js" defer></script>
 <script src="js/datenbank.js" defer></script>
+<script src="js/einwilligung.js" defer></script>
+<script src="js/statistik.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
 <script src="js/admin.js" defer></script>
+<script src="js/admin-statistik.js" defer></script>
 </head>
 <body>
 <a class="springen" href="#inhalt">Zum Inhalt springen</a>
@@ -59,6 +63,31 @@
     <div id="admin-bereich" hidden>
       <p class="konto-meldung" id="admin-meldung" role="status"></p>
 
+      <div class="reiter" role="tablist" aria-label="Bereiche der Verwaltung">
+        <button type="button" class="reiter-knopf" role="tab" id="tab-verwaltung" aria-controls="panel-verwaltung" aria-selected="true">Shop</button>
+        <button type="button" class="reiter-knopf" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+      </div>
+
+      <div class="reiter-inhalt" role="tabpanel" id="panel-statistik" aria-labelledby="tab-statistik" hidden>
+        <section aria-labelledby="titel-statistik">
+          <h2 id="titel-statistik">Statistik</h2>
+          <p class="klein">Nur Besuche mit „Annehmen“ im Banner. Admins zählen nicht. Die Zahlen rechnet die Datenbank, Rohdaten bleiben 30 Tage.</p>
+          <div class="statistik-steuerung">
+            <label for="statistik-zeitraum">Zeitraum</label>
+            <select id="statistik-zeitraum">
+              <option value="1">Letzte 24 Stunden</option>
+              <option value="7">Letzte 7 Tage</option>
+              <option value="30" selected>Letzte 30 Tage</option>
+            </select>
+            <button type="button" class="button" id="statistik-neu">Aktualisieren</button>
+          </div>
+          <p id="statistik-status" role="status" class="klein"></p>
+          <div id="statistik-inhalt"></div>
+        </section>
+      </div>
+
+      <div class="reiter-inhalt" role="tabpanel" id="panel-verwaltung" aria-labelledby="tab-verwaltung">
+
       <section aria-labelledby="titel-produkte">
         <h2 id="titel-produkte">Produkte</h2>
         <p class="klein">Preis in Euro, z. B. 5,90. „Im Shop“ aus: Das Produkt verschwindet sofort aus dem Shop. Jede Zeile wird einzeln gespeichert.</p>
@@ -91,6 +120,7 @@
           </table>
         </div>
       </section>
+      </div>
     </div>
   </div>
 </main>
@@ -100,7 +130,7 @@
     <nav aria-label="Rechtliches">
       <ul>
         <li><a href="#platzhalter-info">Impressum</a></li>
-        <li><a href="#platzhalter-info">Datenschutz</a></li>
+        <li><a href="datenschutz.html">Datenschutz</a></li>
         <li><a href="#platzhalter-info">AGB</a></li>
         <li><a href="#platzhalter-info">Widerrufsbelehrung</a></li>
         <li><a href="#platzhalter-info">Versand &amp; Zahlung</a></li>

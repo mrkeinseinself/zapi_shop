@@ -18,7 +18,20 @@
   var MAX_MENGE = D.MAX_MENGE;
   var geld = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
   function euro(cent) { return geld.format(cent / 100); }
-  function text(s) { var d = document.createElement("span"); d.textContent = s; return d.innerHTML; } // Texte sicher einsetzen
+  // Elemente bauen statt HTML-Text: alle Inhalte nur als Text (textContent), nie als HTML (seit 04.12.2026)
+  function h(tag, attrs, kinder) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === "text") e.textContent = v; else if (k === "class") e.className = v; else e.setAttribute(k, v === true ? "" : String(v));
+    });
+    (kinder || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function leere(el) { el.textContent = ""; return el; }
+  // Statistik (nur nach Einwilligung, siehe js/statistik.js); ohne das Skript passiert nichts
+  function zaehle(name, d) { if (window.ZapiStatistik) window.ZapiStatistik.melde(name, d); }
 
   /* ---------- Speicher ---------- */
   function lies() {
@@ -74,32 +87,39 @@
   function baueExtras(wahl) {
     var opts = D.optionenFuer(wahl.dataset.wahlFuer);
     if (!opts.length) return;
-    var html = '<details class="extras-details"><summary>Extras wählen <span class="klein">Toppings, Soßen, Ketchup</span></summary><div class="extras-felder">';
+    var felder = h("div", { class: "extras-felder" });
     GRUPPEN_OPTION.forEach(function (g) {
       var liste = opts.filter(function (o) { return o.gruppe === g.gruppe; });
       if (!liste.length) return;
-      html += '<fieldset><legend>' + g.titel + ' je +' + euro(liste[0].cent) + '</legend>' + liste.map(function (o) {
-        return '<label class="wahl-zeile"><input type="checkbox" name="option" value="' + text(o.id) + '"> ' + text(o.name) + '</label>';
-      }).join("") + '</fieldset>';
+      felder.appendChild(h("fieldset", null, [h("legend", { text: g.titel + " je +" + euro(liste[0].cent) })].concat(liste.map(function (o) {
+        return h("label", { class: "wahl-zeile" }, [h("input", { type: "checkbox", name: "option", value: o.id }), " " + o.name]);
+      }))));
     });
     if (opts.some(function (o) { return o.id === "ohne-ketchup"; })) {
-      html += '<fieldset><legend>Ketchup</legend><label class="wahl-zeile"><input type="checkbox" name="option" value="ketchup" checked> Mit Ketchup (inklusive)</label></fieldset>';
+      felder.appendChild(h("fieldset", null, [h("legend", { text: "Ketchup" }),
+        h("label", { class: "wahl-zeile" }, [h("input", { type: "checkbox", name: "option", value: "ketchup", checked: true }), " Mit Ketchup (inklusive)"])]));
     }
-    html += '</div></details><p class="wahl-preis" aria-live="polite"></p>';
-    wahl.innerHTML = html;
+    leere(wahl);
+    wahl.appendChild(h("details", { class: "extras-details" }, [h("summary", null, ["Extras wählen ", h("span", { class: "klein", text: "Toppings, Soßen, Ketchup" })]), felder]));
+    wahl.appendChild(h("p", { class: "wahl-preis", "aria-live": "polite" }));
   }
   function baueSorten(wahl) {
     var p = D.produkt(wahl.dataset.wahlFuer), sorten = D.setBestandteile();
     if (!p || !p.setWaehlbar || sorten.length !== 2) return;
     var halb = Math.floor(p.setGroesse / 2);
     wahl.classList.add("sorten-wahl");
-    wahl.innerHTML = '<fieldset><legend>Deine ' + p.setGroesse + ' Zapis</legend>' + sorten.map(function (s, i) {
+    var fs = h("fieldset", null, [h("legend", { text: "Deine " + p.setGroesse + " Zapis" })]);
+    sorten.forEach(function (s, i) {
       var name = s.name.replace("Zapi! ", "");
-      return '<div class="sorte"><span class="sorte-zahl" data-teil="' + s.id + '">' + (i === 0 ? halb : p.setGroesse - halb) + '</span> ' +
-        '<span class="sorte-name">' + text(name) + '</span> ' +
-        '<button type="button" class="wk-knopf" data-mehr="' + s.id + '" aria-label="Ein ' + text(name) + ' mehr">+</button></div>';
-    }).join("") + '<p class="klein">Mit + tauschst du eine Sorte gegen die andere. Zusammen immer ' + p.setGroesse + '.</p>' +
-      '<p class="unsichtbar sorten-ansage" aria-live="polite"></p></fieldset>';
+      fs.appendChild(h("div", { class: "sorte" }, [
+        h("span", { class: "sorte-zahl", "data-teil": s.id, text: String(i === 0 ? halb : p.setGroesse - halb) }), " ",
+        h("span", { class: "sorte-name", text: name }), " ",
+        h("button", { type: "button", class: "wk-knopf", "data-mehr": s.id, "aria-label": "Ein " + name + " mehr", text: "+" })
+      ]));
+    });
+    fs.appendChild(h("p", { class: "klein", text: "Mit + tauschst du eine Sorte gegen die andere. Zusammen immer " + p.setGroesse + "." }));
+    fs.appendChild(h("p", { class: "unsichtbar sorten-ansage", "aria-live": "polite" }));
+    leere(wahl).appendChild(fs);
     wahl.addEventListener("click", function (e) {
       var k = e.target.closest("[data-mehr]");
       if (!k || k.disabled) return;
@@ -176,6 +196,7 @@
     }
     schreib(liste);
     zeigeZaehler();
+    zaehle("add_to_cart", { item_id: neu.id, quantity: 1, value_cents: D.stueckpreis(neu) });
     melde(anzeigeName(neu) + " liegt im Warenkorb. Insgesamt " + anzahl(liste) + " Artikel.");
   }
   document.addEventListener("click", function (e) {
@@ -195,19 +216,21 @@
 
   /* Eine Artikelzeile: kleines Foto, Name, Details mit Entfernen, Menge, Zeilensumme (keine Karte, nur Trennlinie) */
   function zeile(pos) {
-    var p = D.produkt(pos.id), name = text(p.name), b = D.beschreibung(pos), k = text(D.schluessel(pos));
-    return '<li class="wk-zeile" data-key="' + k + '">' +
-      '<img src="bilder/zapi-' + text(p.id) + '.webp" alt="" width="64" height="64" loading="lazy">' +
-      '<p class="a-name"><a href="produkte/' + text(p.id) + '.html">' + name + '</a></p>' +
-      '<p class="a-mehr">' + (b ? '<span class="wk-details">' + text(b) + '</span> · ' : '') + euro(D.stueckpreis(pos)) + ' je Stück ' +
-        '<button type="button" class="entfernen" data-aktion="entfernen" aria-label="' + name + ' entfernen">Entfernen</button></p>' +
-      '<div class="a-menge" role="group" aria-label="Menge ' + name + '">' +
-        '<button type="button" class="wk-knopf" data-aktion="minus" aria-label="Menge von ' + name + ' verringern"' + (pos.menge <= 1 ? " disabled" : "") + '>−</button>' +
-        '<span class="wk-zahl-zeile">' + pos.menge + '</span>' +
-        '<button type="button" class="wk-knopf" data-aktion="plus" aria-label="Menge von ' + name + ' erhöhen"' + (pos.menge >= MAX_MENGE ? " disabled" : "") + '>+</button>' +
-      '</div>' +
-      '<p class="a-summe">' + euro(D.stueckpreis(pos) * pos.menge) + '</p>' +
-      '</li>';
+    var p = D.produkt(pos.id), name = p.name, b = D.beschreibung(pos), stueck = D.stueckpreis(pos);
+    return h("li", { class: "wk-zeile", "data-key": D.schluessel(pos) }, [
+      h("img", { src: "bilder/zapi-" + p.id + ".webp", alt: "", width: "64", height: "64", loading: "lazy" }),
+      h("p", { class: "a-name" }, [h("a", { href: "produkte/" + p.id + ".html", text: name })]),
+      h("p", { class: "a-mehr" }, (b ? [h("span", { class: "wk-details", text: b }), " · "] : []).concat([
+        euro(stueck) + " je Stück ",
+        h("button", { type: "button", class: "entfernen", "data-aktion": "entfernen", "aria-label": name + " entfernen", text: "Entfernen" })
+      ])),
+      h("div", { class: "a-menge", role: "group", "aria-label": "Menge " + name }, [
+        h("button", { type: "button", class: "wk-knopf", "data-aktion": "minus", "aria-label": "Menge von " + name + " verringern", disabled: pos.menge <= 1, text: "−" }),
+        h("span", { class: "wk-zahl-zeile", text: String(pos.menge) }),
+        h("button", { type: "button", class: "wk-knopf", "data-aktion": "plus", "aria-label": "Menge von " + name + " erhöhen", disabled: pos.menge >= MAX_MENGE, text: "+" })
+      ]),
+      h("p", { class: "a-summe", text: euro(stueck * pos.menge) })
+    ]);
   }
 
   function zeigeWarenkorb() {
@@ -216,12 +239,14 @@
     inhalt.setAttribute("aria-busy", "false");
     if (weiter) weiter.hidden = !liste.length;
     if (!liste.length) {
-      inhalt.innerHTML = '<div class="wk-leer"><p>Dein Warenkorb ist leer. Hunger?</p>' +
-        '<a class="button gross" href="index.html#produkte">Zu den Zapis</a></div>';
+      leere(inhalt).appendChild(h("div", { class: "wk-leer" }, [
+        h("p", { text: "Dein Warenkorb ist leer. Hunger?" }),
+        h("a", { class: "button gross", href: "index.html#produkte", text: "Zu den Zapis" })
+      ]));
       zeigeKasse({ pickup: [], shipping: [] });
       return;
     }
-    inhalt.innerHTML = "";
+    leere(inhalt);
     var g = D.teileAuf(liste);
     // Artikel in den Abschnitt ihrer Erfüllungsart; sichtbare Abschnitte fortlaufend nummerieren
     var nr = 0;
@@ -229,7 +254,8 @@
       var teil = kasse && kasse.querySelector('.schritt[data-art="' + art + '"]');
       if (!teil) return;
       teil.hidden = !g[art].length;
-      teil.querySelector(".artikel").innerHTML = g[art].map(zeile).join("");
+      var artikel = leere(teil.querySelector(".artikel"));
+      g[art].forEach(function (pos) { artikel.appendChild(zeile(pos)); });
       if (g[art].length) teil.querySelector(".nr").textContent = String(++nr);
     });
     zeigeKasse(g);
@@ -239,18 +265,21 @@
   function zeigeUebersicht(g, gastSperre) {
     var ziel = kasse.querySelector(".wk-rechnung"), hinweis = kasse.querySelector(".wk-rechnung-hinweis");
     if (!ziel) return;
-    var zeilen = "", gesamt = 0, mitVersand = false;
+    var zeilen = [], gesamt = 0, mitVersand = false;
+    function paar(dt, dd, klasse) { zeilen.push(h("div", { class: klasse }, [h("dt", { text: dt }), h("dd", { text: dd })])); }
     var abholung = g.pickup.length ? D.summen("pickup", g.pickup) : null;
     var lieferung = g.shipping.length ? D.summen("shipping", g.shipping) : null;
     var lieferungZaehlt = lieferung && !(gastSperre && abholung); // Gast mit Abholung: Lieferung bleibt liegen
-    if (abholung) { zeilen += '<div><dt>Abholung</dt><dd>' + euro(abholung.gesamt) + '</dd></div>'; gesamt += abholung.gesamt; }
+    if (abholung) { paar("Abholung", euro(abholung.gesamt)); gesamt += abholung.gesamt; }
     if (lieferungZaehlt) {
-      zeilen += '<div><dt>Lieferung</dt><dd>' + euro(lieferung.waren) + '</dd></div>' +
-        '<div><dt>Versand</dt><dd>' + euro(lieferung.versand) + '</dd></div>';
+      paar("Lieferung", euro(lieferung.waren));
+      paar("Versand", euro(lieferung.versand));
       gesamt += lieferung.gesamt;
       mitVersand = true;
     }
-    ziel.innerHTML = zeilen + '<div class="gesamt"><dt>Gesamt</dt><dd>' + euro(gesamt) + '</dd></div>';
+    paar("Gesamt", euro(gesamt), "gesamt");
+    leere(ziel);
+    zeilen.forEach(function (z) { ziel.appendChild(z); });
     hinweis.textContent = (mitVersand ? "inkl. MwSt. und Versand." : "inkl. MwSt.") +
       (abholung && lieferungZaehlt ? " Abholung und Lieferung gehen als zwei Bestellungen raus." : "") +
       (gastSperre && abholung ? " Die Lieferung bleibt im Warenkorb." : "");
@@ -265,10 +294,19 @@
       var liste = lies();
       var pos = liste.find(function (x) { return D.schluessel(x) === key; });
       if (!pos) return;
-      var name = anzeigeName(pos), t = "";
-      if (aktion === "plus" && pos.menge < MAX_MENGE) { pos.menge++; t = name + ": " + pos.menge + " Stück."; }
-      if (aktion === "minus" && pos.menge > 1) { pos.menge--; t = name + ": " + pos.menge + " Stück."; }
-      if (aktion === "entfernen") { liste = liste.filter(function (x) { return x !== pos; }); t = name + " entfernt."; }
+      var name = anzeigeName(pos), t = "", stueck = D.stueckpreis(pos);
+      if (aktion === "plus" && pos.menge < MAX_MENGE) {
+        pos.menge++; t = name + ": " + pos.menge + " Stück.";
+        zaehle("add_to_cart", { item_id: pos.id, quantity: 1, value_cents: stueck });
+      }
+      if (aktion === "minus" && pos.menge > 1) {
+        pos.menge--; t = name + ": " + pos.menge + " Stück.";
+        zaehle("remove_from_cart", { item_id: pos.id, quantity: 1, value_cents: stueck });
+      }
+      if (aktion === "entfernen") {
+        liste = liste.filter(function (x) { return x !== pos; }); t = name + " entfernt.";
+        zaehle("remove_from_cart", { item_id: pos.id, quantity: pos.menge, value_cents: stueck * pos.menge });
+      }
       schreib(liste);
       zeigeZaehler();
       zeigeWarenkorb();
@@ -293,14 +331,18 @@
     if (!kasse || kasse.dataset.gefuellt) return;
     var automaten = D.schnittstellen.automaten.liste();
     var ziel = kasse.querySelector(".automaten-wahl");
-    ziel.innerHTML = automaten.map(function (a, i) {
-      return '<label class="wahl-zeile"><input type="radio" name="automat" value="' + text(a.id) + '"' + (i === 0 ? " checked" : "") + (a.status !== "online" ? " disabled" : "") + '> ' +
-        '<span><strong>' + text(a.ort) + '</strong>, ' + text(a.platz) + (a.status !== "online" ? " (gerade außer Betrieb)" : "") + '</span></label>';
-    }).join("");
-    var tage = kasse.querySelector("#versandtag");
-    tage.innerHTML = D.versandtage().map(function (t) {
-      return '<option value="' + t + '">' + tagFormat.format(new Date(t + "T12:00:00")) + '</option>';
-    }).join("");
+    leere(ziel);
+    automaten.forEach(function (a, i) {
+      var aus = a.status !== "online";
+      ziel.appendChild(h("label", { class: "wahl-zeile" }, [
+        h("input", { type: "radio", name: "automat", value: a.id, checked: i === 0, disabled: aus }), " ",
+        h("span", null, [h("strong", { text: a.ort }), ", " + a.platz + (aus ? " (gerade außer Betrieb)" : "")])
+      ]));
+    });
+    var tage = leere(kasse.querySelector("#versandtag"));
+    D.versandtage().forEach(function (t) {
+      tage.appendChild(h("option", { value: t, text: tagFormat.format(new Date(t + "T12:00:00")) }));
+    });
     kasse.dataset.gefuellt = "1";
   }
   function aktualisiereZeit() { // frühestmögliche Wunschzeit nachführen
@@ -360,27 +402,54 @@
     };
   }
 
-  function bestaetigungHtml(b) {
-    var zeilen = '<ul class="best-liste">' + b.items.map(function (i) {
-      return '<li>' + i.quantity + ' × ' + text(i.product_name) + (i.beschreibung ? ' <span class="klein">(' + text(i.beschreibung) + ')</span>' : '') + '</li>';
-    }).join("") + '</ul>';
+  function bestaetigung(b) {
+    var zeilen = h("ul", { class: "best-liste" }, b.items.map(function (i) {
+      return h("li", null, [i.quantity + " × " + i.product_name, i.beschreibung ? " " : null,
+        i.beschreibung ? h("span", { class: "klein", text: "(" + i.beschreibung + ")" }) : null]);
+    }));
     if (b.fulfillment_type === "pickup") {
       var p = b.pickup, zeit = new Date(p.pickup_at);
-      return '<section class="best-bestellung"><h3>Nr. ' + b.id + ' · Abholung am Automaten</h3>' + zeilen +
-        '<p><strong>Wo:</strong> ' + text(p.location_name) + '<br><strong>Wann:</strong> ' + zeitFormat.format(zeit) + ' Uhr' +
-        '<br><strong>Demo-PIN:</strong> <span class="pin">' + p.pickup_code + '</span></p>' +
-        '<p class="klein">Abholen bis ' + uhrFormat.format(new Date(p.frist_bis)) + ' Uhr (' + D.ABHOLFRIST_MIN + ' Minuten nach deiner Zeit).</p>' +
-        '<p><strong>Summe ' + euro(b.total_cents) + '</strong> <span class="klein">inkl. MwSt.</span></p></section>';
+      return h("section", { class: "best-bestellung" }, [
+        h("h3", { text: "Nr. " + b.id + " · Abholung am Automaten" }), zeilen,
+        h("p", null, [h("strong", { text: "Wo:" }), " " + p.location_name, h("br"),
+          h("strong", { text: "Wann:" }), " " + zeitFormat.format(zeit) + " Uhr", h("br"),
+          h("strong", { text: "Demo-PIN:" }), " ", h("span", { class: "pin", text: String(p.pickup_code) })]),
+        h("p", { class: "klein", text: "Abholen bis " + uhrFormat.format(new Date(p.frist_bis)) + " Uhr (" + D.ABHOLFRIST_MIN + " Minuten nach deiner Zeit)." }),
+        h("p", null, [h("strong", { text: "Summe " + euro(b.total_cents) }), " ", h("span", { class: "klein", text: "inkl. MwSt." })])
+      ]);
     }
     var s = b.shipment;
-    return '<section class="best-bestellung"><h3>Nr. ' + b.id + ' · Lieferung nach Hause</h3>' + zeilen +
-      '<p><strong>An:</strong> ' + text(s.recipient_first_name + " " + s.recipient_last_name) + ', ' + text(s.street) + ', ' + text(s.postal_code + " " + s.city) +
-      '<br><strong>Versand am:</strong> ' + tagFormat.format(new Date(s.ship_on + "T12:00:00")) + '</p>' +
-      '<p>Warenwert ' + euro(b.items_cents) + ' + Versand ' + euro(b.shipping_cents) + ' = <strong>' + euro(b.total_cents) + '</strong> <span class="klein">inkl. MwSt.</span></p></section>';
+    return h("section", { class: "best-bestellung" }, [
+      h("h3", { text: "Nr. " + b.id + " · Lieferung nach Hause" }), zeilen,
+      h("p", null, [h("strong", { text: "An:" }), " " + s.recipient_first_name + " " + s.recipient_last_name + ", " + s.street + ", " + s.postal_code + " " + s.city, h("br"),
+        h("strong", { text: "Versand am:" }), " " + tagFormat.format(new Date(s.ship_on + "T12:00:00"))]),
+      h("p", null, ["Warenwert " + euro(b.items_cents) + " + Versand " + euro(b.shipping_cents) + " = ", h("strong", { text: euro(b.total_cents) }), " ",
+        h("span", { class: "klein", text: "inkl. MwSt." })])
+    ]);
+  }
+  // purchase erst, wenn die Datenbank die Bestellung bestätigt hat; je Bestellung ein Ereignis, ohne Bestellnummer
+  function zaehleKaeufe(bestellungen) {
+    (bestellungen || []).forEach(function (b) {
+      zaehle("purchase", {
+        items_count: (b.items || []).reduce(function (s, i) { return s + (i.quantity || 0); }, 0),
+        value_cents: b.total_cents,
+        fulfillment: b.fulfillment_type
+      });
+    });
   }
 
+  var kasseGezaehlt = false;
+  function kasseBegonnen() {
+    if (kasseGezaehlt) return;
+    var liste = lies();
+    if (!liste.length) return;
+    kasseGezaehlt = true;
+    zaehle("begin_checkout", { items_count: anzahl(liste), value_cents: liste.reduce(function (s, p) { return s + D.stueckpreis(p) * p.menge; }, 0) });
+  }
   if (kasse) {
     kasse.addEventListener("change", function (e) { if (e.target.name === "automat") aktualisiereZeit(); });
+    kasse.addEventListener("input", function (e) { if (e.target.closest("fieldset.kasse-abholung, fieldset.kasse-versand")) kasseBegonnen(); });
+    kasse.addEventListener("change", function (e) { if (e.target.closest("fieldset.kasse-abholung, fieldset.kasse-versand")) kasseBegonnen(); });
     var absenden = kasse.querySelector('button[type="submit"]');
     kasse.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -397,8 +466,10 @@
       // Gast: nur die Abholung geht raus, die Lieferung bleibt im Warenkorb
       var auswahl = istGast ? lies().filter(function (pos) { var p = D.produkt(pos.id); return p && p.art === "pickup"; }) : lies();
       var rest = lies().length - auswahl.length;
+      kasseBegonnen();
       D.bestellungenAufgeben(auswahl, angaben()).then(function (erg) {
         absenden.disabled = false;
+        zaehleKaeufe(erg.bestellungen);
         absenden.textContent = knopfText;
         // Angekommene Bestellungen aus dem Warenkorb nehmen (bei Teilerfolg bleibt der Rest liegen)
         var erledigt = erg.erledigt || [];
@@ -408,21 +479,28 @@
           zeigeWarenkorb();
         }
         if (!erg.ok) {
-          fehlerBox.innerHTML = '<h3>' + (erg.login ? (erg.gastMoeglich ? "Wie möchtest du bestellen?" : "Bitte anmelden") : "Da fehlt noch was") + '</h3><ul>' +
-            erg.fehler.map(function (f) { return "<li>" + text(f) + "</li>"; }).join("") + "</ul>" +
-            (erg.login ? '<p class="knopf-reihe"><a class="button" href="konto.html?zurueck=warenkorb">Anmelden oder registrieren</a>' +
-              (erg.gastMoeglich ? ' <button type="button" class="button gast-knopf">Als Gast am Automaten abholen</button>' : "") + '</p>' : "") +
-            (erg.bestellungen.length ? erg.bestellungen.map(bestaetigungHtml).join("") : "");
+          leere(fehlerBox);
+          fehlerBox.appendChild(h("h3", { text: erg.login ? (erg.gastMoeglich ? "Wie möchtest du bestellen?" : "Bitte anmelden") : "Da fehlt noch was" }));
+          fehlerBox.appendChild(h("ul", null, erg.fehler.map(function (f) { return h("li", { text: f }); })));
+          if (erg.login) {
+            fehlerBox.appendChild(h("p", { class: "knopf-reihe" }, [
+              h("a", { class: "button", href: "konto.html?zurueck=warenkorb", text: "Anmelden oder registrieren" }),
+              erg.gastMoeglich ? " " : null,
+              erg.gastMoeglich ? h("button", { type: "button", class: "button gast-knopf", text: "Als Gast am Automaten abholen" }) : null
+            ]));
+          }
+          (erg.bestellungen || []).forEach(function (b) { fehlerBox.appendChild(bestaetigung(b)); });
           fehlerBox.hidden = false;
           fehlerBox.focus();
           return;
         }
         fehlerBox.hidden = true;
-        fehlerBox.innerHTML = "";
+        leere(fehlerBox);
         var ziel = document.querySelector("#bestaetigung .best-inhalt");
         if (ziel) {
-          ziel.innerHTML = (erg.bestellungen.length > 1 ? "<p>Zwei Bestellungen: eine zum Abholen, eine zum Liefern.</p>" : "") +
-            erg.bestellungen.map(bestaetigungHtml).join("");
+          leere(ziel);
+          if (erg.bestellungen.length > 1) ziel.appendChild(h("p", { text: "Zwei Bestellungen: eine zum Abholen, eine zum Liefern." }));
+          erg.bestellungen.forEach(function (b) { ziel.appendChild(bestaetigung(b)); });
         }
         if (!rest) schreib([]);
         kasse.reset();
@@ -442,6 +520,9 @@
       if (!e.target.closest(".lieferung-entfernen")) return;
       var vorher = lies();
       var bleibt = vorher.filter(function (pos) { var p = D.produkt(pos.id); return p && p.art === "pickup"; });
+      vorher.filter(function (pos) { return bleibt.indexOf(pos) === -1 && D.produkt(pos.id); }).forEach(function (pos) {
+        zaehle("remove_from_cart", { item_id: pos.id, quantity: pos.menge, value_cents: D.stueckpreis(pos) * pos.menge });
+      });
       schreib(bleibt);
       zeigeZaehler();
       zeigeWarenkorb();
@@ -463,10 +544,11 @@
         if (r.error) {
           k.disabled = false;
           k.textContent = "Als Gast am Automaten abholen";
-          var box = kasse.querySelector(".wk-fehler");
-          box.innerHTML = "<h3>Als Gast geht es gerade nicht</h3><ul><li>" + text(/rate|limit/i.test(r.error.message || "") ?
+          var box = leere(kasse.querySelector(".wk-fehler"));
+          box.appendChild(h("h3", { text: "Als Gast geht es gerade nicht" }));
+          box.appendChild(h("ul", null, [h("li", { text: /rate|limit/i.test(r.error.message || "") ?
             "Zu viele Gast-Bestellungen von deinem Anschluss. Bitte später noch einmal oder mit Kundenkonto." :
-            "Bitte versuch es gleich noch einmal oder melde dich an.") + "</li></ul>";
+            "Bitte versuch es gleich noch einmal oder melde dich an." })]));
           box.focus();
           return;
         }
@@ -506,6 +588,10 @@
   /* ---------- Aktuell halten: Laden, Zurück-Taste (bfcache), anderer Tab ---------- */
   function aktualisiere() { zeigeZaehler(); zeigeWarenkorb(); }
   aktualisiere();
+  if (inhalt) {
+    var start = lies();
+    zaehle("view_cart", { items_count: anzahl(start), value_cents: start.reduce(function (s, p) { return s + D.stueckpreis(p) * p.menge; }, 0) });
+  }
   window.addEventListener("pageshow", aktualisiere);
   document.addEventListener("zapi:katalog", aktualisiere); // Preise aus der Datenbank sind da
   window.addEventListener("storage", function (e) { if (e.key === SCHLUESSEL || e.key === null) aktualisiere(); });

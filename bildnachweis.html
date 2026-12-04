@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Bildnachweis (Demo-Shop)</title>
 <meta name="description" content="Bildnachweis des Zapi! Demo-Shops: Herkunft, Urheber und Lizenz aller Bilder.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -15,6 +16,8 @@
 <script src="js/supabase-config.js" defer></script>
 <script src="js/shop-daten.js" defer></script>
 <script src="js/datenbank.js" defer></script>
+<script src="js/einwilligung.js" defer></script>
+<script src="js/statistik.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
 </head>
 <body>
@@ -198,7 +201,7 @@
     <nav aria-label="Rechtliches">
       <ul>
         <li><a href="#platzhalter-info">Impressum</a></li>
-        <li><a href="#platzhalter-info">Datenschutz</a></li>
+        <li><a href="datenschutz.html">Datenschutz</a></li>
         <li><a href="#platzhalter-info">AGB</a></li>
         <li><a href="#platzhalter-info">Widerrufsbelehrung</a></li>
         <li><a href="#platzhalter-info">Versand &amp; Zahlung</a></li>

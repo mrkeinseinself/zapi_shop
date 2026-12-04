@@ -114,9 +114,9 @@
     fetch(basis + "img/schlitten.svg")
       .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
       .then(function (text) {
-        var huelle = document.createElement("div");
-        huelle.innerHTML = text;
-        var svgEl = huelle.querySelector("svg");
+        // Als SVG-Dokument parsen statt per innerHTML (eigene Datei, trotzdem kein HTML-Einsetzen)
+        var dok = new DOMParser().parseFromString(text, "image/svg+xml");
+        var svgEl = dok.documentElement && dok.documentElement.nodeName === "svg" ? document.importNode(dok.documentElement, true) : null;
         if (svgEl) { svgEl.setAttribute("focusable", "false"); schlitten.replaceChild(svgEl, sBild); }
       })
       .catch(function () {});

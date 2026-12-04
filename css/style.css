@@ -250,7 +250,7 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 
 /* ===== 8. Fußbereich ===== */
 .fuss { background: var(--schwarz); color: var(--creme); padding: 2rem 0; font-size: 0.875rem; }
-.fuss ul { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.fuss ul { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; }
 .fuss a { color: var(--creme); }
 .fuss a:focus-visible { outline-color: var(--creme); }
 .fuss p { margin: 0; }
@@ -750,3 +750,76 @@ legend { font-weight: 900; padding: 0; }
 .wk-rechnung .gesamt { border-top: 3px solid var(--schwarz); margin-top: 0.5rem; padding-top: 0.5rem; font-size: 1.5rem; font-weight: 900; }
 .uebersicht .klein { margin: 0.5rem 0; }
 .uebersicht .button.gross { display: block; width: 100%; text-align: center; margin: 1rem 0 0.75rem; font-size: 1rem; padding: 1rem; }
+
+/* ===== Einwilligung Statistik (seit 04.12.2026) ===== */
+/* Banner unten, sperrt die Seite nicht. Beide Knöpfe gleich groß und gleich gestaltet (Gelb = Handlung). */
+.einwilligung {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  background: var(--creme); color: var(--schwarz);
+  border-top: 6px solid var(--rot); box-shadow: 0 -6px 0 rgba(34,34,34,.15);
+  padding: 1rem 0; max-height: 70vh; overflow-y: auto;
+}
+.einwilligung[hidden] { display: none; }
+.einwilligung h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.einwilligung h2:focus { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+.einwilligung p { margin: 0 0 0.5rem; font-size: 1rem; }
+.einwilligung a { color: var(--schwarz); font-weight: 700; }
+.einwilligung-stand:empty { display: none; }
+.einwilligung-knoepfe { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+.einwilligung-knoepfe .button { flex: 1 1 10rem; max-width: 16rem; justify-content: center; text-align: center; }
+@media (max-width: 30rem) { .einwilligung-knoepfe .button { max-width: none; } }
+
+/* Fußlink „Datenschutz-Einstellungen“: Knopf, der wie die Links im Fuß aussieht */
+.link-knopf {
+  background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+  font: inherit; line-height: inherit; color: inherit; text-decoration: underline;
+}
+.fuss .link-knopf { color: var(--creme); }
+.fuss .link-knopf:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+
+/* ===== Verwaltung: Reiter und Statistik ===== */
+.reiter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; border-bottom: 3px solid var(--schwarz); }
+.reiter-knopf {
+  font: inherit; font-weight: 900; font-size: 1rem; cursor: pointer;
+  background: var(--creme); color: var(--schwarz);
+  border: 3px solid var(--schwarz); border-bottom: 0; border-radius: 0.75rem 0.75rem 0 0;
+  padding: 0.5rem 1.25rem; margin-bottom: -3px;
+}
+.reiter-knopf[aria-selected="true"] { background: var(--gelb); }
+.reiter-knopf:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+.statistik-steuerung { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0 0 1rem; }
+.statistik-steuerung select { font: inherit; padding: 0.4rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; background: #FFFFFF; }
+#statistik-inhalt h3 { font-size: 1.5rem; margin-top: 1.5rem; }
+.kacheln { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1rem; }
+.kachel { background: #FFFFFF; border: 3px solid var(--schwarz); border-radius: 1rem; padding: 0.75rem 1rem; }
+.kachel p { margin: 0; }
+.kachel-wert { font-size: 2rem; font-weight: 900; line-height: 1.3; }
+.kachel-name { font-weight: 700; }
+.kachel-grundlage { margin-top: 0.25rem !important; }
+.admin-tabelle td.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.trichter .balken-zelle { width: 40%; min-width: 8rem; }
+.balken { display: block; height: 0.75rem; background: var(--rot); border-radius: 0 4px 4px 0; }
+@media (forced-colors: active) { .balken { background: CanvasText; } }
+.statistik-leer { padding: 1rem; border: 3px dashed var(--rot); border-radius: 1rem; }
+
+/* ===== Datenschutzseite ===== */
+.rechtstext section { margin: 0 0 2rem; }
+.rechtstext h2 { font-size: 1.5rem; }
+.rechtstext table { border-collapse: collapse; background: #FFFFFF; border: 2px solid var(--schwarz); }
+.rechtstext th, .rechtstext td { border: 1px solid var(--schwarz); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+
+/* Schmale Bildschirme und große Schrift (Pflicht ab 320 px, Schrift bis 200 %; Befund B1 vom 04.12.2026):
+   lange Wörter in Überschriften dürfen umbrechen, statt seitlich hinauszuragen; Treppe der Startzeile entfällt. */
+h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 26em) {
+  .start h1 span:nth-child(2), .start h1 span:nth-child(3) { padding-left: 0; }
+  .start.mit-foto h1 { display: block; font-size: 1.5rem; padding-left: 0.75rem; padding-right: 0.75rem; letter-spacing: 0; } /* 24-px-Stufe */
+}
+/* Raster und Knöpfe dürfen schmaler werden als ihr Inhalt es „wünscht“ (sonst seitliches Scrollen bei 320 px und 200 % Schrift) */
+.orte { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+.button { max-width: 100%; overflow-wrap: anywhere; }
+.schritte li, .konto-raster > *, .produkt-raster > *, .nachweis-liste li, .zutat > * { min-width: 0; overflow-wrap: anywhere; }
+
+/* Demo-Hinweis an Formularen mit persönlichen Angaben (Rechtsprüfung 04.12.2026, F2/F5) */
+.demo-hinweis { margin: 0 0 1rem; padding: 0.5rem 0.75rem; background: #FFFFFF; color: var(--schwarz);
+  border: 2px solid var(--schwarz); border-left: 8px solid var(--rot); border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.5; }

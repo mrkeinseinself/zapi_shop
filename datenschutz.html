@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Datenschutz (Demo-Shop)</title>
+<meta name="description" content="Datenschutzerklärung des Zapi! Demo-Shops (Platzhalter mit den Angaben zu Hosting, Datenbank und Statistik).">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="img/favicon-180.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+<script src="js/vendor/supabase.js" defer></script>
+<script src="js/supabase-config.js" defer></script>
+<script src="js/shop-daten.js" defer></script>
+<script src="js/datenbank.js" defer></script>
+<script src="js/einwilligung.js" defer></script>
+<script src="js/statistik.js" defer></script>
+<script src="js/warenkorb.js" defer></script>
+</head>
+<body>
+<a class="springen" href="#inhalt">Zum Inhalt springen</a>
+
+<p class="demo" role="note">Demo-Shop: keine echten Bestellungen</p>
+
+<header class="kopf">
+  <div class="rahmen">
+    <a class="logo" href="index.html" aria-label="Zapi! Startseite">Zapi<span>!</span></a>
+    <a class="button warenkorb-mini" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel"><img src="img/warenkorb.svg" alt="" width="24" height="24"> <span class="wk-zahl">0</span></a>
+    <button class="button menue-knopf" type="button" aria-expanded="false" aria-controls="menue">Menü</button>
+    <div class="menue" id="menue">
+      <nav aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="index.html#produkte">Produkte</a></li>
+          <li><a href="index.html#so-gehts">So geht's</a></li>
+          <li><a href="index.html#standorte">Standorte</a></li>
+          <li><a href="index.html#ueber-uns">Über uns</a></li>
+          <li><a href="index.html#service">Service</a></li>
+          <li><a class="konto-link" href="konto.html">Anmelden</a></li>
+        </ul>
+      </nav>
+      <a class="button warenkorb" href="warenkorb.html" aria-label="Warenkorb, 0 Artikel">Warenkorb (<span class="wk-zahl">0</span>)</a>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt" class="rechtstext">
+  <div class="rahmen">
+    <h1>Datenschutz</h1>
+    <p><strong>Demo-Shop, Platzhalter:</strong> Zapi! ist erfunden. Diese Seite ist keine geprüfte Datenschutzerklärung und keine Rechtsberatung. Ausgearbeitet sind nur die Teile, die zur Technik dieses Shops passen müssen: Hosting, Datenbank, Konto, Speicher im Browser und Statistik. Stand: 04.12.2026.</p>
+    <p class="demo-hinweis"><strong>Demo:</strong> Bitte gib keine echten Daten ein. Nimm einen Fantasienamen, eine Test-E-Mail und eine Test-Adresse.</p>
+
+    <section aria-labelledby="ds-verantwortlich">
+      <h2 id="ds-verantwortlich">Verantwortlich</h2>
+      <p>Platzhalter: Name und Anschrift des Betreibers folgen. Es gibt keine echte Firma Zapi!.</p>
+    </section>
+
+    <section aria-labelledby="ds-hosting">
+      <h2 id="ds-hosting">Hosting der Website</h2>
+      <p>Die Seiten liegen bei GitHub Pages (GitHub Inc., USA). Bei jedem Aufruf verarbeitet GitHub technisch deine IP-Adresse und Browserdaten, um die Seite auszuliefern und vor Angriffen zu schützen, und kann sie protokollieren. Das passiert unabhängig von der Statistik. Einzelheiten: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. Für Übermittlungen in die USA gilt der Angemessenheitsbeschluss zum EU-US Data Privacy Framework.</p>
+      <p><strong>Rechtsgrundlage:</strong> unser berechtigtes Interesse, die Seiten sicher und zuverlässig auszuliefern (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    </section>
+
+    <section id="konto" aria-labelledby="ds-datenbank" tabindex="-1">
+      <h2 id="ds-datenbank">Datenbank, Konto und Bestellungen</h2>
+      <p>Produkte, Konten, Demo-Bestellungen und die Statistik liegen in einer Datenbank bei Supabase, Region Frankfurt (EU). Supabase verarbeitet dabei technisch deine IP-Adresse, zum Beispiel um Anmeldungen je IP-Adresse zu begrenzen, und führt eigene Protokolle. In unsere Statistik kommt die IP-Adresse nicht.</p>
+      <p><strong>Wer verarbeitet:</strong> Supabase Inc. (USA) als unser Auftragsverarbeiter, mit einem Vertrag zur Auftragsverarbeitung. Die Daten liegen in Frankfurt; für einen möglichen Zugriff aus den USA gelten die Standardvertragsklauseln der EU-Kommission aus diesem Vertrag.</p>
+      <p><strong>Beim Laden des Shops:</strong> Produkte, Extras und Automaten holt die Seite bei jedem Besuch aus der Datenbank, auch vor deiner Wahl im Banner. Dabei sieht Supabase technisch deine IP-Adresse. Gespeichert wird dazu bei uns nichts. Rechtsgrundlage: unser berechtigtes Interesse, den Shop überhaupt anzeigen zu können (Art. 6 Abs. 1 lit. f DSGVO).</p>
+      <p><strong>Konto und Demo-Bestellung:</strong> Wenn du ein Konto anlegst, als Gast bestellst oder eine Demo-Bestellung abschickst, speichern wir die Angaben, die du dafür eingibst (E-Mail, Name, auf Wunsch Adresse, Bestellungen). Es gibt keine Zahlung und keine echte Lieferung. Rechtsgrundlage: die Nutzung des Kontos und der Demo-Bestellung, um die du uns bittest (Art. 6 Abs. 1 lit. b DSGVO).</p>
+      <p><strong>Wie lange:</strong> Gast-Konten ohne Bestellung löschen wir nach 24 Stunden, Gast-Konten mit Bestellung nach 30 Tagen. Alle Konten, Bestellungen und Adressen löschen wir spätestens nach Ende des Kurses, für den dieser Demo-Shop gebaut wird, am <strong>20.03.2027</strong>.</p>
+    </section>
+
+    <section aria-labelledby="ds-browser">
+      <h2 id="ds-browser">Was im Browser gespeichert wird</h2>
+      <div class="tabelle-rahmen">
+        <table>
+          <thead><tr><th scope="col">Eintrag</th><th scope="col">Wann</th><th scope="col">Wozu</th><th scope="col">Wie lange</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">zapi-warenkorb (localStorage)</th><td>erst, wenn du etwas in den Warenkorb legst</td><td>dein Warenkorb</td><td>bis der Warenkorb leer ist</td></tr>
+            <tr><th scope="row">Anmeldung (localStorage, von Supabase)</th><td>erst, wenn du dich anmeldest oder als Gast bestellst</td><td>angemeldet bleiben</td><td>bis zur Abmeldung</td></tr>
+            <tr><th scope="row">zapi-einwilligung (localStorage)</th><td>wenn du im Banner wählst</td><td>deine Wahl merken, ohne Kennung</td><td>bis du sie änderst oder den Speicher löschst</td></tr>
+            <tr><th scope="row">zapi-statistik (sessionStorage)</th><td>nur nach „Annehmen“</td><td>Zufallsnummer für deinen Besuch</td><td>bis der Tab zu ist, neu nach 30 Minuten Pause</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Cookies setzen wir nicht. Wir laden nichts von fremden Servern (keine Schriften, Skripte, Karten oder Werbung).</p>
+    </section>
+
+    <section id="statistik" aria-labelledby="ds-statistik" tabindex="-1">
+      <h2 id="ds-statistik">Statistik (nur mit deiner Einwilligung)</h2>
+      <p><strong>Zweck:</strong> Wir zählen, welche Seiten und Zapis angeschaut, in den Warenkorb gelegt und bestellt werden, um Sortiment und Bestellweg zu verbessern.</p>
+      <p><strong>Rechtsgrundlage:</strong> deine Einwilligung (§ 25 Abs. 1 TDDDG für den Zugriff auf deinen Browser, Art. 6 Abs. 1 lit. a DSGVO für die Auswertung).</p>
+      <p><strong>Welche Daten:</strong> Zeitpunkt, eine Zufallsnummer für deinen Besuch, Ereignis (Seite aufgerufen, Produkt angesehen, in den Warenkorb, aus dem Warenkorb, Warenkorb angesehen, Kasse begonnen, Bestellung abgeschickt), Seitenpfad ohne Zusätze, bei Produkten Produkt, Menge und Betrag, bei Bestellungen Anzahl, Betrag und ob Abholung oder Lieferung. <strong>Nie:</strong> Name, E-Mail, Adresse, Konto, Bestellnummer, Eingaben, IP-Adresse.</p>
+      <p><strong>Wo und wer:</strong> in unserer Datenbank bei Supabase in Frankfurt. Lesen darf nur der Admin des Shops. Keine Weitergabe, keine fremden Analysedienste.</p>
+      <p><strong>Wie lange:</strong> 30 Tage, dann löscht die Datenbank die Einträge automatisch.</p>
+      <p><strong>Widerruf:</strong> jederzeit über „Datenschutz-Einstellungen“ unten auf jeder Seite. Danach senden wir nichts mehr und löschen die Zufallsnummer aus deinem Browser. <button type="button" class="link-knopf" data-einstellungen>Datenschutz-Einstellungen jetzt öffnen</button></p>
+    </section>
+
+    <section aria-labelledby="ds-rechte">
+      <h2 id="ds-rechte">Deine Rechte</h2>
+      <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Platzhalter: Kontaktweg folgt. Hinweis: Statistik-Einträge enthalten keine Angaben, über die wir sie dir zuordnen könnten.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="fuss">
+  <div class="rahmen">
+    <nav aria-label="Rechtliches">
+      <ul>
+        <li><a href="#platzhalter-info">Impressum</a></li>
+        <li><a href="datenschutz.html">Datenschutz</a></li>
+        <li><a href="#platzhalter-info">AGB</a></li>
+        <li><a href="#platzhalter-info">Widerrufsbelehrung</a></li>
+        <li><a href="#platzhalter-info">Versand &amp; Zahlung</a></li>
+        <li><a href="bildnachweis.html" aria-current="page">Bildnachweis</a></li>
+      </ul>
+    </nav>
+    <p>Zapi! ist ein erfundener Demo-Shop. Alle Produkte, Preise und Standorte sind fiktiv. Alle Zeichnungen sind KI-generiert, die Fotos stammen von Pexels (siehe <a href="bildnachweis.html">Bildnachweis</a>).</p>
+  </div>
+</footer>
+
+<!-- Statusmeldung für „In den Warenkorb“: steht schon beim Laden in der Seite, damit Screenreader sie ansagen (WCAG 4.1.3) -->
+<p class="wk-meldung" role="status" aria-live="polite"></p>
+
+<div id="platzhalter-info" class="meldung" role="dialog" aria-labelledby="ph-titel">
+  <div class="box">
+    <h2 id="ph-titel">Inhalt folgt</h2>
+    <p>Platzhalter: Diese Seite ist im Demo-Shop noch nicht ausgearbeitet.</p>
+    <a class="button" href="#inhalt">Schließen</a>
+  </div>
+</div>
+
+</body>
+</html>
