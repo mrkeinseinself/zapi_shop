@@ -48,12 +48,22 @@
   });
 
   /* ---------- Laden ---------- */
+  // Haken „Probelauf-Daten einbeziehen“ (07.12.2026): aus = Ereignisse und Tests aus ab_probelaeufe bleiben außen vor; gelöscht wird nichts
+  function mitProbelauf() { var k = $("statistik-probelauf"); return !k || k.checked; }
+  // Liste der Probelauf-Tests (nur Admin lesbar); ohne Tabelle (Migration fehlt) leer
+  function probelaeufe() {
+    if (mitProbelauf()) return Promise.resolve([]);
+    return window.ZapiDb.from("ab_probelaeufe").select("test_id").then(function (r) {
+      return r.error ? [] : r.data.map(function (x) { return x.test_id; });
+    }, function () { return []; });
+  }
+  window.ZapiStatistikFilter = { probelaeufe: probelaeufe, mitProbelauf: mitProbelauf };
   var bereit = false, laeuft = false;
   function lade() {
     if (!bereit || laeuft || !window.ZapiDb) return;
     laeuft = true;
     $("statistik-status").textContent = "Lade Statistik …";
-    window.ZapiDb.rpc("stats_dashboard", { p_tage: parseInt($("statistik-zeitraum").value, 10) }).then(function (r) {
+    window.ZapiDb.rpc("stats_dashboard", { p_tage: parseInt($("statistik-zeitraum").value, 10), p_ohne_probelauf: !mitProbelauf() }).then(function (r) {
       laeuft = false;
       if (r.error) {
         $("statistik-status").textContent = r.error.code === "42501" ? "Keine Berechtigung: Die Statistik sieht nur ein Admin." : "Die Statistik lädt gerade nicht. Bitte gleich noch einmal.";
@@ -96,7 +106,9 @@
       kachel("Bestellquote", quote(k.bestellquote), zahl.format(bestellt) + " von " + zahl.format(besuch) + " Sitzungen bestellen"),
       kachel("Abbruch im Warenkorb", quote(k.abbruch_warenkorb), zahl.format(mitWk - Math.min(mitWk, bestellt)) + " von " + zahl.format(mitWk) + " Sitzungen mit Warenkorb bestellen nicht"),
       kachel("Abbruch an der Kasse", quote(k.abbruch_kasse), "von " + zahl.format(mitKasse) + " Sitzungen, die die Kasse beginnen"),
-      kachel("Bestellungen", zahl.format(k.bestellungen), "Demo-Umsatz " + geld.format(k.umsatz_cents / 100))
+      kachel("Bestellungen", zahl.format(k.bestellungen), k.umsatz_bestellungen === undefined
+        ? "Demo-Umsatz " + geld.format(k.umsatz_cents / 100)
+        : "Demo-Umsatz " + geld.format(k.umsatz_cents / 100) + " aus allen " + zahl.format(k.umsatz_bestellungen) + " Bestellungen im Zeitraum (auch ohne Einwilligung, aus den Bestellungen selbst)")
     ]));
 
     // Trichter: Tabelle mit Balken (Balken nur zur Anschauung, die Zahlen stehen daneben)
@@ -181,9 +193,11 @@
       h("p", { class: "klein", text: "Lade A/B-Tests …" })
     ]);
     ziel.appendChild(bereich);
-    window.ZapiDb.from("ab_tests").select("id").order("starts_at", { ascending: false }).limit(3).then(function (r) {
+    Promise.all([window.ZapiDb.from("ab_tests").select("id").order("starts_at", { ascending: false }).limit(10), probelaeufe()]).then(function (x) {
+      var r = x[0], aus = x[1];
       if (r.error) { bereich.lastChild.textContent = "Die A/B-Tests laden gerade nicht."; return; }
-      if (!r.data.length) { bereich.lastChild.textContent = "Es ist noch kein A/B-Test angelegt (nur im SQL Editor)."; return; }
+      r.data = r.data.filter(function (t) { return aus.indexOf(t.id) < 0; }).slice(0, 3);
+      if (!r.data.length) { bereich.lastChild.textContent = aus.length ? "Ohne Probelauf gibt es noch keinen A/B-Test." : "Es ist noch kein A/B-Test angelegt (nur im SQL Editor)."; return; }
       return Promise.all(r.data.map(function (t) { return window.ZapiDb.rpc("stats_abtest", { p_test_id: t.id }); })).then(function (liste) {
         bereich.removeChild(bereich.lastChild);
         liste.forEach(function (x) {
@@ -239,4 +253,6 @@
   var neu = $("statistik-neu"), zeitraum = $("statistik-zeitraum");
   if (neu) neu.addEventListener("click", lade);
   if (zeitraum) zeitraum.addEventListener("change", lade);
+  var probe = $("statistik-probelauf");
+  if (probe) probe.addEventListener("change", lade);
 })();

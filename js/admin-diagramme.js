@@ -301,11 +301,14 @@
       kachel(k3, leer("trichter", "Trichter A gegen B", text));
     }
     if (!window.ZapiDb) { abLeer("Die A/B-Tests laden gerade nicht."); return; }
-    // neuester Test (wie die A/B-Karten darunter, dort bis zu drei)
-    window.ZapiDb.from("ab_tests").select("id").order("starts_at", { ascending: false }).limit(1).then(function (r) {
+    // neuester Test (wie die A/B-Karten darunter, dort bis zu drei); ohne Haken „Probelauf-Daten einbeziehen“ ohne Probelauf-Tests
+    var filter = window.ZapiStatistikFilter ? window.ZapiStatistikFilter.probelaeufe() : Promise.resolve([]);
+    Promise.all([window.ZapiDb.from("ab_tests").select("id").order("starts_at", { ascending: false }).limit(10), filter]).then(function (y) {
+      var r = y[0], aus = y[1];
       if (r.error) return abLeer("Die A/B-Tests laden gerade nicht.");
-      if (!r.data.length) return abLeer("Es ist noch kein A/B-Test angelegt (nur im SQL Editor).");
-      var id = r.data[0].id;
+      var liste = r.data.filter(function (t) { return aus.indexOf(t.id) < 0; });
+      if (!liste.length) return abLeer(aus.length ? "Ohne Probelauf gibt es noch keinen A/B-Test." : "Es ist noch kein A/B-Test angelegt (nur im SQL Editor).");
+      var id = liste[0].id;
       return Promise.all([
         window.ZapiDb.rpc("stats_abtest_verlauf", { p_test_id: id }),
         window.ZapiDb.rpc("stats_abtest", { p_test_id: id })

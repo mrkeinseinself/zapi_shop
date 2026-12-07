@@ -428,11 +428,11 @@
     ]);
   }
   // purchase erst, wenn die Datenbank die Bestellung bestätigt hat; je Bestellung ein Ereignis, ohne Bestellnummer
+  // und seit 07.12.2026 ohne Betrag (die Datenbank würde ihn ohnehin verwerfen, Migration 20261207120000)
   function zaehleKaeufe(bestellungen) {
     (bestellungen || []).forEach(function (b) {
       zaehle("purchase", {
         items_count: (b.items || []).reduce(function (s, i) { return s + (i.quantity || 0); }, 0),
-        value_cents: b.total_cents,
         fulfillment: b.fulfillment_type
       });
     });
