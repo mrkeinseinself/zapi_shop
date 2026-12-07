@@ -887,3 +887,36 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 .statistik-haken input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--schwarz); }
 .statistik-haken input:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
 .statistik-steuerung select { max-width: 100%; }
+
+/* Reiter „A/B-Tests“ in admin.html (07.12.2026, js/admin-abtest.js) */
+.ab-plan { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 60em) { .ab-plan { grid-template-columns: 16rem 1fr; } }
+.ab-liste { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.ab-test-wahl { display: grid; gap: 0.25rem; width: 100%; text-align: left; font: inherit; padding: 0.5rem 0.75rem; background: #FFFFFF; color: var(--schwarz); border: 2px solid var(--schwarz); border-radius: 0.5rem; cursor: pointer; overflow-wrap: anywhere; }
+.ab-test-wahl[aria-current="true"] { border-width: 4px; padding: calc(0.5rem - 2px) calc(0.75rem - 2px); }
+.ab-test-wahl:focus-visible, .ab-schritt-knopf:focus-visible, .ab-sql:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+.ab-status-marke { font-size: 0.875rem; }
+.ab-status-marke::before { content: "● "; }
+.ab-status-marke.laeuft::before { content: "▶ "; }
+.ab-status-marke.beendet::before { content: "■ "; }
+.ab-status-marke.entwurf::before { content: "✎ "; }
+.ab-liste-knoepfe, .ab-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ab-schritte { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ab-schritt-knopf { font: inherit; font-size: 0.875rem; padding: 0.35rem 0.6rem; background: #FFFFFF; color: var(--schwarz); border: 2px solid var(--schwarz); border-radius: 0.5rem; cursor: pointer; }
+.ab-schritt-knopf[aria-current="step"] { background: var(--schwarz); color: #FFFFFF; }
+.ab-schritt { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+.ab-schritt legend { font-weight: 700; font-size: 1.5rem; color: var(--rot); margin-bottom: 0.75rem; }
+.ab-plan-maske textarea { font: inherit; padding: 0.5rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; width: 100%; box-sizing: border-box; }
+.ab-plan-maske input:disabled, .ab-plan-maske select:disabled, .ab-plan-maske textarea:disabled { background: #EFEAE2; color: var(--schwarz); }
+.ab-sperre { border-left: 6px solid var(--rot); padding: 0.5rem 0.75rem; background: #FFFFFF; }
+.ab-vorschau { border-left: 3px solid var(--schwarz); padding-left: 0.75rem; margin-bottom: 1rem; }
+.ab-vorschau p { margin: 0.25rem 0; }
+.ab-plan-maske code { overflow-wrap: anywhere; }
+.ab-rechnung { margin: 0 0 0.5rem; display: grid; gap: 0.5rem; }
+.ab-rechnung div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
+.ab-rechnung dt { font-weight: 700; }
+.ab-rechnung dd { margin: 0; }
+.ab-pruef { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+.ab-pruef label { display: flex; gap: 0.5rem; align-items: flex-start; }
+.ab-pruef input { margin-top: 0.3rem; flex: none; }
+.ab-sql { background: #FFFFFF; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.875rem; }

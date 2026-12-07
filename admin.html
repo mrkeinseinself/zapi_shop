@@ -24,6 +24,7 @@
 <script src="js/diagramm.js" defer></script>
 <script src="js/admin-diagramme.js" defer></script>
 <script src="js/admin-statistik.js" defer></script>
+<script src="js/admin-abtest.js" defer></script>
 </head>
 <body>
 <a class="springen" href="#inhalt">Zum Inhalt springen</a>
@@ -69,6 +70,7 @@
       <div class="reiter" role="tablist" aria-label="Bereiche der Verwaltung">
         <button type="button" class="reiter-knopf" role="tab" id="tab-verwaltung" aria-controls="panel-verwaltung" aria-selected="true">Shop</button>
         <button type="button" class="reiter-knopf" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+        <button type="button" class="reiter-knopf" role="tab" id="tab-abtest" aria-controls="panel-abtest" aria-selected="false" tabindex="-1">A/B-Tests</button>
       </div>
 
       <div class="reiter-inhalt" role="tabpanel" id="panel-statistik" aria-labelledby="tab-statistik" hidden>
@@ -99,6 +101,86 @@
               <div class="dia-dlg-inhalt" id="dia-gross-inhalt"></div>
             </div>
           </dialog>
+        </section>
+      </div>
+
+      <div class="reiter-inhalt" role="tabpanel" id="panel-abtest" aria-labelledby="tab-abtest" hidden>
+        <section aria-labelledby="titel-abtest">
+          <h2 id="titel-abtest">A/B-Tests planen</h2>
+          <p class="klein">Hier planst du Tests und speicherst Entwürfe. Starten und vorzeitig beenden geht nur im SQL Editor von Supabase: Der passende Befehl steht unten zum Kopieren. Laufende und beendete Tests sind gesperrt.</p>
+          <p id="ab-status" role="status" class="klein"></p>
+          <div class="ab-plan">
+            <div class="ab-plan-liste">
+              <h3 id="titel-ab-liste">Tests</h3>
+              <ul id="ab-liste" class="ab-liste" aria-labelledby="titel-ab-liste"></ul>
+              <p class="ab-liste-knoepfe">
+                <button type="button" class="button" id="ab-neu">Neuer Test</button>
+                <button type="button" class="button" id="ab-beispiel" hidden>Beispielprojekt laden</button>
+              </p>
+            </div>
+            <div id="ab-maske-bereich" class="ab-plan-maske" hidden>
+              <h3 id="ab-titel-maske"></h3>
+              <p id="ab-sperre" class="ab-sperre" hidden></p>
+              <nav aria-label="Schritte der Planung"><ol id="ab-schritte" class="ab-schritte"></ol></nav>
+              <form id="ab-maske" novalidate>
+                <fieldset id="ab-s1" class="ab-schritt">
+                  <legend>1 Hypothese</legend>
+                  <div class="feld"><label for="ab-f-id">Test-ID</label><input id="ab-f-id" maxlength="50" autocomplete="off" aria-describedby="ab-f-id-hilfe"><span class="klein" id="ab-f-id-hilfe">Kleinbuchstaben, Ziffern, Bindestrich. Nach dem ersten Speichern fest.</span></div>
+                  <div class="feld"><label for="ab-f-hyp">Hypothese</label><textarea id="ab-f-hyp" rows="4" aria-describedby="ab-f-hyp-hilfe"></textarea><span class="klein" id="ab-f-hyp-hilfe">Wenn wir … ändern, steigt … von … auf …, weil …</span></div>
+                </fieldset>
+                <fieldset id="ab-s2" class="ab-schritt" hidden>
+                  <legend>2 Varianten</legend>
+                  <div class="ab-vorschau">
+                    <p><b>A (wie bisher):</b> Abholung am Automaten, inkl. MwSt.</p>
+                    <p><b>B:</b> <span id="ab-vorschau-b"></span></p>
+                  </div>
+                  <div class="feld"><label for="ab-f-b">Text für B</label><input id="ab-f-b" maxlength="200" autocomplete="off"></div>
+                  <p class="klein">Im Code: <code id="ab-code"></code></p>
+                </fieldset>
+                <fieldset id="ab-s3" class="ab-schritt" hidden>
+                  <legend>3 Kennzahlen</legend>
+                  <div class="feld"><label for="ab-f-haupt">Hauptkennzahl</label><select id="ab-f-haupt"><option value="warenkorb_quote">Warenkorb-Quote</option><option value="bestellquote">Bestellquote</option></select></div>
+                  <div class="feld"><label for="ab-f-leit">Leitplanke (darf nicht schlechter werden)</label><select id="ab-f-leit"><option value="bestellquote">Bestellquote</option><option value="warenkorb_quote">Warenkorb-Quote</option></select></div>
+                  <div class="feld"><label for="ab-f-aus">Ausgangswert in %</label><input id="ab-f-aus" inputmode="decimal" autocomplete="off"></div>
+                  <div class="feld"><label for="ab-f-ziel">Zielwert in %</label><input id="ab-f-ziel" inputmode="decimal" autocomplete="off"></div>
+                </fieldset>
+                <fieldset id="ab-s4" class="ab-schritt" hidden>
+                  <legend>4 Stichprobe und Laufzeit</legend>
+                  <dl class="ab-rechnung">
+                    <div><dt>Sitzungen je Variante</dt><dd id="ab-r-n">–</dd></div>
+                    <div><dt>Tage bis zur Stichprobe</dt><dd><span id="ab-r-bis">–</span> <span class="klein" id="ab-r-bis-text"></span></dd></div>
+                    <div><dt>Geplante Laufzeit</dt><dd id="ab-r-lauf">–</dd></div>
+                  </dl>
+                  <p class="klein">5 % Irrtum (zweiseitig), 80 % Trefferchance. Gespeichert wird der Wert, den die Datenbank rechnet.</p>
+                  <div class="feld"><label for="ab-f-tag">Sitzungen je Tag mit Haken „A/B-Tests“</label><input id="ab-f-tag" type="number" min="1" step="1" aria-describedby="ab-f-tag-hilfe"><span class="klein" id="ab-f-tag-hilfe"></span></div>
+                  <div class="feld"><label for="ab-f-start">Geplanter Start</label><input id="ab-f-start" type="date"></div>
+                  <div class="feld"><label for="ab-f-tage">Laufzeit in Tagen (7 bis 28, am besten ganze Wochen)</label><input id="ab-f-tage" type="number" min="7" max="28" step="1"></div>
+                  <div class="feld"><label for="ab-f-b1">Bremse: Zuteilungen je Minute</label><input id="ab-f-b1" type="number" min="1" step="1"></div>
+                  <div class="feld"><label for="ab-f-b2">Bremse: Sitzungen je Zufallsnummer</label><input id="ab-f-b2" type="number" min="1" step="1"></div>
+                  <label class="statistik-haken"><input type="checkbox" id="ab-f-probe"> Probelauf (im Dashboard ausblendbar)</label>
+                </fieldset>
+                <fieldset id="ab-s5" class="ab-schritt" hidden>
+                  <legend>5 Prüfen und starten</legend>
+                  <ul id="ab-pruef" class="ab-pruef"></ul>
+                  <p id="ab-offen" class="klein"></p>
+                  <div id="ab-sql-bereich" hidden>
+                    <h4 id="ab-sql-titel">Starten im SQL Editor</h4>
+                    <pre class="ab-sql" tabindex="0" aria-labelledby="ab-sql-titel"><code id="ab-sql"></code></pre>
+                    <button type="button" class="button" id="ab-sql-kopieren">Befehl kopieren</button>
+                    <span id="ab-sql-kopiert" role="status" class="klein"></span>
+                  </div>
+                  <p id="ab-sql-fehlt" class="klein" hidden></p>
+                </fieldset>
+                <p class="ab-knoepfe">
+                  <button type="button" class="button" id="ab-zurueck">Zurück</button>
+                  <button type="button" class="button" id="ab-weiter">Weiter</button>
+                  <button type="button" class="button" id="ab-speichern">Als Entwurf speichern</button>
+                  <button type="button" class="button" id="ab-kopie" hidden>Als neuen Entwurf kopieren</button>
+                </p>
+                <p id="ab-meldung" role="status" class="konto-meldung"></p>
+              </form>
+            </div>
+          </div>
         </section>
       </div>
 
