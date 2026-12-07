@@ -17,6 +17,7 @@
 <script src="js/shop-daten.js" defer></script>
 <script src="js/datenbank.js" defer></script>
 <script src="js/einwilligung.js" defer></script>
+<script src="js/abtest.js" defer></script>
 <script src="js/statistik.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
 </head>
@@ -81,7 +82,8 @@
             <tr><th scope="row">zapi-warenkorb (localStorage)</th><td>erst, wenn du etwas in den Warenkorb legst</td><td>dein Warenkorb</td><td>bis der Warenkorb leer ist</td></tr>
             <tr><th scope="row">Anmeldung (localStorage, von Supabase)</th><td>erst, wenn du dich anmeldest oder als Gast bestellst</td><td>angemeldet bleiben</td><td>bis zur Abmeldung</td></tr>
             <tr><th scope="row">zapi-einwilligung (localStorage)</th><td>wenn du im Banner wählst</td><td>deine Wahl merken, ohne Kennung</td><td>bis du sie änderst oder den Speicher löschst</td></tr>
-            <tr><th scope="row">zapi-statistik (sessionStorage)</th><td>nur nach „Annehmen“</td><td>Zufallsnummer für deinen Besuch</td><td>bis der Tab zu ist, neu nach 30 Minuten Pause</td></tr>
+            <tr><th scope="row">zapi-statistik (sessionStorage)</th><td>nur mit Haken „Statistik“</td><td>Zufallsnummer für deinen Besuch</td><td>bis der Tab zu ist, neu nach 30 Minuten Pause</td></tr>
+            <tr><th scope="row">zapi-abtest (localStorage)</th><td>nur mit Haken „A/B-Tests“ und nur, solange ein A/B-Test läuft</td><td>Testnummer und welche Fassung du siehst</td><td>gilt bis zum Testende (höchstens 28 Tage); gelöscht beim Widerruf oder beim ersten Besuch nach Testende</td></tr>
           </tbody>
         </table>
       </div>
@@ -89,13 +91,14 @@
     </section>
 
     <section id="statistik" aria-labelledby="ds-statistik" tabindex="-1">
-      <h2 id="ds-statistik">Statistik (nur mit deiner Einwilligung)</h2>
-      <p><strong>Zweck:</strong> Wir zählen, welche Seiten und Zapis angeschaut, in den Warenkorb gelegt und bestellt werden, um Sortiment und Bestellweg zu verbessern.</p>
+      <h2 id="ds-statistik">Statistik und A/B-Tests (nur mit deiner Einwilligung)</h2>
+      <p><strong>Zweck:</strong> Wir zählen, welche Seiten und Zapis angeschaut, in den Warenkorb gelegt und bestellt werden, und testen Fassungen einzelner Seiten, um Sortiment und Bestellweg zu verbessern.</p>
       <p><strong>Rechtsgrundlage:</strong> deine Einwilligung (§ 25 Abs. 1 TDDDG für den Zugriff auf deinen Browser, Art. 6 Abs. 1 lit. a DSGVO für die Auswertung).</p>
       <p><strong>Welche Daten:</strong> Zeitpunkt, eine Zufallsnummer für deinen Besuch, Ereignis (Seite aufgerufen, Produkt angesehen, in den Warenkorb, aus dem Warenkorb, Warenkorb angesehen, Kasse begonnen, Bestellung abgeschickt), Seitenpfad ohne Zusätze, bei Produkten Produkt, Menge und Betrag, bei Bestellungen Anzahl, Betrag und ob Abholung oder Lieferung. <strong>Nie:</strong> Name, E-Mail, Adresse, Konto, Bestellnummer, Eingaben, IP-Adresse.</p>
+      <p><strong>A/B-Test:</strong> Manchmal zeigen wir zwei Fassungen einer Seite, zum Beispiel einen anderen Hinweis unter dem Preis, und vergleichen, welche besser ankommt. Welche Fassung du siehst, lost unsere Datenbank aus. Dafür speichern wir eine zufällige Testnummer mit der Fassung (A oder B) und zählen, in wie vielen Besuchen sie vorkam, nicht in welchen. Deine Ereignisse bekommen zusätzlich die Fassung. Die Testnummer liegt auch in deinem Browser, damit du beim nächsten Besuch dieselbe Fassung siehst. Für A/B-Tests gibt es im Banner einen eigenen Haken; er geht nur zusammen mit der Statistik, weil nur sie zählt, welche Fassung besser ankommt. Ohne diesen Haken siehst du immer die normale Fassung. Die Testnummer in deinem Browser gilt nur bis zum Testende; gelöscht wird sie beim nächsten Besuch danach oder sofort beim Widerruf. In unserer Datenbank löschen wir Testnummern nach 30 Tagen.</p>
       <p><strong>Wo und wer:</strong> in unserer Datenbank bei Supabase in Frankfurt. Lesen darf nur der Admin des Shops. Keine Weitergabe, keine fremden Analysedienste.</p>
-      <p><strong>Wie lange:</strong> 30 Tage, dann löscht die Datenbank die Einträge automatisch.</p>
-      <p><strong>Widerruf:</strong> jederzeit über „Datenschutz-Einstellungen“ unten auf jeder Seite. Danach senden wir nichts mehr und löschen die Zufallsnummer aus deinem Browser. <button type="button" class="link-knopf" data-einstellungen>Datenschutz-Einstellungen jetzt öffnen</button></p>
+      <p><strong>Wie lange:</strong> 30 Tage, dann löscht die Datenbank die Einträge und Testnummern automatisch.</p>
+      <p><strong>Widerruf:</strong> jederzeit über „Datenschutz-Einstellungen“ unten auf jeder Seite. Danach senden wir nichts mehr, löschen Zufallsnummer und Testnummer aus deinem Browser und zeigen die normale Fassung. <button type="button" class="link-knopf" data-einstellungen>Datenschutz-Einstellungen jetzt öffnen</button></p>
     </section>
 
     <section aria-labelledby="ds-rechte">

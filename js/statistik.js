@@ -6,6 +6,7 @@
      Pfad nur location.pathname, ohne ?Query und #Raute.
    - Angemeldete Admins werden nicht gezählt (hier geprüft und noch einmal in der Datenbank).
    - Fehler beim Senden stören den Shop nie; sie werden verschluckt.
+   - A/B-Test (seit 07.12.2026): schickt die Testnummer aus js/abtest.js mit (p_ab_token), nie die Variante selbst.
    Schnittstelle: window.ZapiStatistik.melde(name, details) – aufgerufen von warenkorb.js an den Stellen, an denen die Handlung passiert ist. */
 (function () {
   "use strict";
@@ -60,7 +61,9 @@
     d = d || {};
     var nummer = sitzung();      // erst nach dem Ja
     var weg = pfad();
-    istAdmin().then(function (admin) {
+    var ab = window.ZapiAbtest ? window.ZapiAbtest.bereit() : Promise.resolve(null);   // A/B (Tag 51): Testnummer, falls zugeteilt
+    Promise.all([istAdmin(), ab]).then(function (x) {
+      var admin = x[0], test = x[1];
       if (admin || !erlaubt()) return;
       return window.ZapiDb.rpc("track_event", {
         p_session_id: nummer,
@@ -70,7 +73,11 @@
         p_quantity: d.quantity === undefined ? null : d.quantity,
         p_value_cents: d.value_cents === undefined ? null : Math.round(d.value_cents),
         p_items_count: d.items_count === undefined ? null : d.items_count,
-        p_fulfillment: d.fulfillment || null
+        p_fulfillment: d.fulfillment || null,
+        p_ab_token: test ? test.token : null
+      }).then(function (r) {
+        // Nummer der Datenbank unbekannt (gelöscht oder gefälscht): vergessen, ab dem nächsten Ereignis neu zuteilen
+        if (r && r.error && /Zuteilung unbekannt/.test(r.error.message || "") && window.ZapiAbtest) window.ZapiAbtest.vergiss();
       });
     }).catch(function () { /* Statistik darf den Shop nie stören */ });
   }

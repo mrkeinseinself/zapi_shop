@@ -17,9 +17,12 @@
 <script src="js/shop-daten.js" defer></script>
 <script src="js/datenbank.js" defer></script>
 <script src="js/einwilligung.js" defer></script>
+<script src="js/abtest.js" defer></script>
 <script src="js/statistik.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
 <script src="js/admin.js" defer></script>
+<script src="js/diagramm.js" defer></script>
+<script src="js/admin-diagramme.js" defer></script>
 <script src="js/admin-statistik.js" defer></script>
 </head>
 <body>
@@ -82,7 +85,17 @@
             <button type="button" class="button" id="statistik-neu">Aktualisieren</button>
           </div>
           <p id="statistik-status" role="status" class="klein"></p>
+          <div id="statistik-diagramme" class="dia-raster" hidden></div>
           <div id="statistik-inhalt"></div>
+          <dialog id="dia-gross" class="dia-dialog" aria-labelledby="dia-gross-titel">
+            <div class="dia-dlg">
+              <div class="dia-dlg-kopf">
+                <h2 id="dia-gross-titel" tabindex="-1"></h2>
+                <button type="button" class="button dia-knopf" id="dia-gross-zu">Schließen</button>
+              </div>
+              <div class="dia-dlg-inhalt" id="dia-gross-inhalt"></div>
+            </div>
+          </dialog>
         </section>
       </div>
 

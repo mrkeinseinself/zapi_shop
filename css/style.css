@@ -793,6 +793,11 @@ legend { font-weight: 900; padding: 0; }
 .kacheln { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1rem; }
 .kachel { background: #FFFFFF; border: 3px solid var(--schwarz); border-radius: 1rem; padding: 0.75rem 1rem; }
 .kachel p { margin: 0; }
+/* A/B-Tests im Statistik-Reiter (Tag 51): Trennlinie je Test, Vorschlag fett, Zwischenstand mit Hinweisrahmen */
+.abtest { border-top: 3px solid var(--schwarz); padding-top: 1rem; margin-top: 1.5rem; }
+.abtest h4 { color: var(--rot); font-size: 1rem; font-weight: 900; margin: 0 0 0.5em; overflow-wrap: anywhere; }
+.abtest-vorschlag { font-weight: 700; }
+.abtest-vorschlag.zwischenstand { border-left: 6px solid var(--rot); padding-left: 0.75rem; }
 .kachel-wert { font-size: 2rem; font-weight: 900; line-height: 1.3; }
 .kachel-name { font-weight: 700; }
 .kachel-grundlage { margin-top: 0.25rem !important; }
@@ -826,3 +831,54 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 /* Lieferadresse aus dem Konto (04.12.2026): Adresse zeigen, Felder erst nach „An eine andere Adresse liefern“ */
 .konto-adresse { margin: 0 0 1rem; }
 .konto-adresse p { margin: 0 0 0.5rem; }
+/* Statistik-Diagramme oben im Admin-Reiter (07.12.2026, Tag 51): Raster 2×2 ab 60rem, Vergrößern als modaler Dialog.
+   Balken = Anzahl (links), Linien = Quote (rechts); Farben A #2A7AB0, B #C8102E, Menge #9A8F82 (Farbsehschwäche geprüft). */
+.dia-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1rem 0 2rem; }
+@media (min-width: 60rem) { .dia-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dia-kachel { background: #FFFFFF; border: 3px solid var(--schwarz); border-radius: 1rem; padding: 0.75rem 1rem 1rem; min-width: 0; }
+.dia-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.dia-kopf h3 { margin: 0; font-size: 1rem; }
+.dia-unter { margin: 0; }
+.button.dia-knopf { font-size: 0.875rem; padding: 0.35rem 1rem; min-height: 2.75rem; white-space: nowrap; }
+.dia-werte { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0; margin: 0.25rem 0 0.5rem; font-size: 0.875rem; }
+.dia-werte b { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.dia-dialog { width: min(80rem, 100vw - 1rem); max-width: none; height: min(100dvh - 1rem, 60rem); max-height: none; padding: 0;
+  border: 3px solid var(--schwarz); border-radius: 1rem; background: #FFFFFF; color: var(--schwarz); }
+.dia-dialog::backdrop { background: rgba(34, 34, 34, 0.6); }
+.dia-dlg { display: flex; flex-direction: column; height: 100%; }
+.dia-dlg-kopf { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 2px solid var(--schwarz); }
+.dia-dlg-kopf h2 { font-size: 1.5rem; margin: 0; }
+.dia-dlg-inhalt { overflow: auto; padding: 1rem; flex: 1; }
+.dia-caption { text-align: left; }
+.dg-svg:focus-visible, .dia-dlg-kopf h2:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+/* Diagramm (js/diagramm.js) */
+.dg { margin: 0; }
+.dg-kopf { display: flex; flex-direction: column; margin-bottom: 0.25rem; }
+.dg-titel { font-weight: 900; } .dg-text { font-size: 0.875rem; }
+.dg-legende { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0; margin: 0 0 0.5rem; font-size: 0.875rem; }
+.dg-legende li { display: flex; align-items: center; gap: 0.4rem; }
+.dg-l-balken { width: 12px; height: 12px; border-radius: 3px; background: var(--f); display: inline-block; }
+.dg-l-linie { width: 18px; height: 0; border-top: 3px solid var(--f); display: inline-block; }
+.dg-l-linie.gestrichelt { border-top-style: dashed; }
+.dg-buehne { position: relative; width: 100%; }
+.dg-svg { display: block; width: 100%; height: auto; overflow: visible; border-radius: 4px; }
+.dg-raster { stroke: #E6DED3; stroke-width: 1; } .dg-null { stroke: #5E5A55; stroke-width: 1; }
+.dg-achse { font-size: 13px; fill: #5E5A55; } .dg-achstitel { font-weight: 700; fill: var(--schwarz); }
+.dg-delta { font-size: 11px; fill: #5E5A55; font-variant-numeric: tabular-nums; }
+.dg-faden { stroke: var(--schwarz); stroke-width: 1; stroke-dasharray: 3 3; }
+.dg-tipp { position: absolute; z-index: 2; background: #FFFFFF; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.4rem 0.6rem;
+  font-size: 0.875rem; pointer-events: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); min-width: 12rem; }
+.dg-tipp table { border-collapse: collapse; } .dg-tipp th { text-align: left; font-weight: 400; padding-right: 0.75rem; white-space: nowrap; }
+.dg-tipp td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dg-punkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--f); margin-right: 0.4rem; }
+@media (forced-colors: active) { .dg-l-balken, .dg-punkt { forced-color-adjust: none; } }
+@media (prefers-reduced-motion: no-preference) { .dia-dialog[open] { animation: dia-auf 0.15s ease-out; } @keyframes dia-auf { from { transform: scale(0.97); opacity: 0; } } }
+/* Banner mit zwei Schaltern (07.12.2026, Tag 51): Statistik und A/B-Tests, nichts vorausgewählt */
+.einwilligung-wahl { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
+.einwilligung-zweck { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; align-items: center; margin-bottom: 0.5rem; }
+.einwilligung-zweck input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--schwarz); }
+.einwilligung-zweck label { font-weight: 900; cursor: pointer; }
+.einwilligung-zweck input:disabled + label { cursor: not-allowed; }
+.einwilligung-zweck p { grid-column: 2; margin: 0.15rem 0 0; }
+.einwilligung-zweck input:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+.admin-seite section.dia-kachel { padding: 0.75rem 1rem 1rem; margin: 0; }   /* gegen „.admin-seite section“ (padding 0) */

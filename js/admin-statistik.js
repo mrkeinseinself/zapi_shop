@@ -1,6 +1,7 @@
 /* Zapi! – Verwaltung, Tab „Statistik“ (seit 04.12.2026, Tag 50).
    Zeigt Kennzahlen, Trichter und Zahlen je Produkt. Gerechnet wird in der Datenbank (Funktion stats_dashboard,
    nur für Admins, siehe Migration 20261204090000_statistik.sql). Diese Seite stellt nur dar, alles per textContent.
+   Seit 07.12.2026 (Tag 51): oben vier Diagramme (admin-diagramme.js), unten Abschnitt „A/B-Tests“ aus stats_abtest (Migration 20261207100000_abtest.sql), A gegen B.
    Reiter nach dem ARIA-Muster „Tabs“: Pfeiltasten wechseln, Pos1/Ende springen; #statistik in der Adresse öffnet den Reiter. */
 (function () {
   "use strict";
@@ -59,7 +60,9 @@
         return;
       }
       zeige(r.data);
+      try { if (window.ZapiAdminDiagramme) window.ZapiAdminDiagramme.zeige(r.data); } catch (x) { /* Diagramme sind Zugabe: Tabellen bleiben */ }   // Tag 51: vier Diagramme oben
       $("statistik-status").textContent = "Stand " + zeit.format(new Date(r.data.stand)) + ".";
+      ladeAb();
     }, function () {
       laeuft = false;
       $("statistik-status").textContent = "Die Statistik lädt gerade nicht. Bitte gleich noch einmal.";
@@ -161,6 +164,71 @@
       h("li", { text: "Eintragen kann jeder mit dem öffentlichen Schlüssel. Auffällige Sitzungen (mehr als 100 Ereignisse) im Zeitraum: " + zahl.format(k.auffaellige_sitzungen) + "." }),
       h("li", { text: "Vergleich Abbruch im Warenkorb: Baymard Institute nennt im Mittel 70,22 % (andere Definition, nur grober Anhalt)." })
     ]));
+  }
+
+  /* ---------- A/B-Tests (Tag 51): die Datenbank rechnet, hier nur Darstellung ---------- */
+  var STATUS = { entwurf: "Entwurf", laeuft: "läuft", beendet: "beendet" };
+  var KENNZAHL = { warenkorb_quote: "Warenkorb-Quote", bestellquote: "Bestellquote" };
+  var pp = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
+  var pw = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  function punkte(x) { return x === null || x === undefined ? "–" : pp.format(x * 100) + " Pp."; }
+  function pwert(p) { return p === null || p === undefined ? "–" : (p < 0.001 ? "< 0,001" : pw.format(p)); }
+
+  function ladeAb() {
+    var ziel = $("statistik-inhalt");
+    var bereich = h("section", { class: "abtest-bereich", "aria-labelledby": "titel-abtest" }, [
+      h("h3", { id: "titel-abtest", text: "A/B-Tests" }),
+      h("p", { class: "klein", text: "Lade A/B-Tests …" })
+    ]);
+    ziel.appendChild(bereich);
+    window.ZapiDb.from("ab_tests").select("id").order("starts_at", { ascending: false }).limit(3).then(function (r) {
+      if (r.error) { bereich.lastChild.textContent = "Die A/B-Tests laden gerade nicht."; return; }
+      if (!r.data.length) { bereich.lastChild.textContent = "Es ist noch kein A/B-Test angelegt (nur im SQL Editor)."; return; }
+      return Promise.all(r.data.map(function (t) { return window.ZapiDb.rpc("stats_abtest", { p_test_id: t.id }); })).then(function (liste) {
+        bereich.removeChild(bereich.lastChild);
+        liste.forEach(function (x) {
+          if (x.error) bereich.appendChild(h("p", { class: "klein", text: "Ein Test lädt gerade nicht." }));
+          else bereich.appendChild(abKarte(x.data));
+        });
+      });
+    }).catch(function () { bereich.lastChild.textContent = "Die A/B-Tests laden gerade nicht."; });
+  }
+
+  function abZeile(name, v) {
+    var iv = v.intervall_95 || [null, null];
+    return h("tr", null, [
+      h("th", { scope: "row", text: name }),
+      h("td", { class: "zahl", text: quote(v.quote_a) }),
+      h("td", { class: "zahl", text: quote(v.quote_b) }),
+      h("td", { class: "zahl", text: punkte(v.unterschied) }),
+      h("td", { class: "zahl", text: iv[0] === null ? "–" : punkte(iv[0]) + " bis " + punkte(iv[1]) }),
+      h("td", { class: "zahl", text: pwert(v.p_wert) })
+    ]);
+  }
+
+  function abKarte(d) {
+    var t = d.test, a = d.aufteilung_sitzungen, z = d.aufteilung_zuteilungen, ende = t.status === "beendet" || new Date(t.ende) <= new Date(d.stand);
+    return h("article", { class: "abtest" }, [
+      h("h4", { text: t.id + " (" + STATUS[t.status] + ")" }),
+      h("p", { class: "klein", text: "Hypothese: " + t.hypothese }),
+      h("p", { class: "klein", text: "Variante B: „" + t.variante_b + "“ · Laufzeit " + zeit.format(new Date(t.start)) + " bis " + zeit.format(new Date(t.ende)) +
+        " (" + String(d.laufzeit_tage[0]).replace(".", ",") + " von " + String(d.laufzeit_tage[1]).replace(".", ",") + " Tagen)" + (t.stop_grund ? " · vorzeitig beendet: " + t.stop_grund : "") }),
+      h("ul", { class: "kacheln" }, [
+        kachel("Sitzungen A : B", zahl.format(a.a) + " : " + zahl.format(a.b), "geplant je Variante: " + zahl.format(t.geplant_je_variante)),
+        kachel("Aufteilung", a.auffaellig ? "auffällig" : "in Ordnung", "Chi-Quadrat p = " + pwert(a.p_wert) + " (auffällig unter 0,01) · Zuteilungen " + zahl.format(z.a) + " : " + zahl.format(z.b)),
+        kachel("Ausgang → Ziel", quote(Number(t.ausgang)) + " → " + quote(Number(t.ziel)), KENNZAHL[t.hauptkennzahl] + " (vorher festgelegt)")
+      ]),
+      h("div", { class: "tabelle-rahmen" }, [h("table", { class: "admin-tabelle" }, [
+        h("caption", { class: "unsichtbar", text: "Kennzahlen je Variante, Unterschied B minus A in Prozentpunkten mit 95-%-Intervall und p-Wert" }),
+        h("thead", null, [h("tr", null, ["Kennzahl", "A", "B", "B − A", "95-%-Intervall", "p-Wert"].map(function (s) { return h("th", { scope: "col", text: s }); }))]),
+        h("tbody", null, [
+          abZeile("Hauptkennzahl: " + KENNZAHL[t.hauptkennzahl], d.hauptkennzahl),
+          abZeile("Leitplanke: " + KENNZAHL[t.leitplanke], d.leitplanke)
+        ])
+      ])]),
+      h("p", { class: ende ? "abtest-vorschlag" : "abtest-vorschlag zwischenstand", text: d.vorschlag }),
+      h("p", { class: "klein", text: d.hinweis + " Auffällige Sitzungen (mehr als 100 Ereignisse): " + zahl.format(d.auffaellige_sitzungen) + "." })
+    ]);
   }
 
   document.addEventListener("zapi:admin", function () {
