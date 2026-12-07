@@ -27,6 +27,10 @@
   function pwert(p) { return p === null || p === undefined ? "–" : (p < 0.001 ? "< 0,001" : pw.format(p)); }
   function pGleich(p) { var t = pwert(p); return t.charAt(0) === "<" ? "p " + t : "p = " + t; }
   function teil(a, b) { return b ? a / b : null; }
+  // Quoten in Diagrammen erst ab MIN im Nenner (07.12.2026): sonst springen sie bei 1–2 Sitzungen auf 0 % oder Tausende Prozent
+  var MIN = 20;
+  function quoteMin(a, b) { return b >= MIN ? a / b : null; }
+  function qm(x, nenner) { return x === null && nenner > 0 && nenner < MIN ? "– (unter " + MIN + ")" : q(x); }
   function diff(a, b) { return a === null || b === null ? null : a - b; }
   function summe(liste) { return liste.reduce(function (s, x) { return s + x; }, 0); }
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -40,7 +44,7 @@
     var P = d.pro_tag || [];
     if (!P.length) return leer("verlauf", "Verlauf gesamt", "Im Zeitraum gibt es noch keine Sitzungen.");
     var n = P.map(function (x) { return x.sitzungen; }), wk = P.map(function (x) { return x.mit_warenkorb; }), be = P.map(function (x) { return x.mit_bestellung; });
-    var qW = n.map(function (x, i) { return teil(wk[i], x); }), qB = n.map(function (x, i) { return teil(be[i], x); });
+    var qW = n.map(function (x, i) { return quoteMin(wk[i], x); }), qB = n.map(function (x, i) { return quoteMin(be[i], x); });
     var N = summe(n), W = summe(wk), BE = summe(be), xL = P.map(function (x) { return lang(x.tag); });
     var dW = qW.map(function (x, i) { return i ? diff(x, qW[i - 1]) : null; });
     var gueltig = qW.filter(function (x) { return x !== null; });
@@ -59,13 +63,13 @@
         linien: [{ name: "Warenkorb-Quote", farbe: FB, werte: qW }, { name: "Bestellquote", farbe: FA, werte: qB, gestrichelt: true }],
         links: { titel: "Sitzungen", format: function (v) { return zahl.format(v); } }, rechts: { titel: "Quote", format: function (v) { return pr0.format(v); } },
         tipp: function (i) {
-          return [["Sitzungen", zahl.format(n[i]), FM], ["Warenkorb-Quote", q(qW[i]) + " (" + zahl.format(wk[i]) + ")", FB],
-            ["Bestellquote", q(qB[i]) + " (" + zahl.format(be[i]) + ")", FA], ["Δ zum Vortag", i ? pp(dW[i]) : "–"]];
+          return [["Sitzungen", zahl.format(n[i]), FM], ["Warenkorb-Quote", qm(qW[i], n[i]) + " (" + zahl.format(wk[i]) + ")", FB],
+            ["Bestellquote", qm(qB[i], n[i]) + " (" + zahl.format(be[i]) + ")", FA], ["Δ zum Vortag", i ? pp(dW[i]) : "–"]];
         }
       },
       tabelle: [["Tag", "Sitzungen", "Warenkorb", "Quote", "Bestellt", "Quote", "Δ Warenkorb"],
         P.map(function (x, i) { return [xL[i], zahl.format(n[i]), zahl.format(wk[i]), q(qW[i]), zahl.format(be[i]), q(qB[i]), i ? pp(dW[i]) : "–"]; })],
-      bewertung: ["Tag = erster Tag der Sitzung (Zeitzone Berlin).", "Tagesquoten schwanken bei wenig Verkehr; das Δ zum Vortag macht das sichtbar."]
+      bewertung: ["Tag = erster Tag der Sitzung (Zeitzone Berlin). Quoten erst ab " + MIN + " Sitzungen am Tag, sonst Lücke in der Linie.", "Tagesquoten schwanken bei wenig Verkehr; das Δ zum Vortag macht das sichtbar."]
     };
   }
 
@@ -89,7 +93,7 @@
     var nA = T.map(function (x) { return R.g(x, "A").sitzungen; }), nB = T.map(function (x) { return R.g(x, "B").sitzungen; });
     function kum(x, f) { var s = 0; return T.map(function (tg) { return (s += R.g(tg, x)[f]); }); }
     var cNA = kum("A", "sitzungen"), cNB = kum("B", "sitzungen"), cZA = kum("A", feld), cZB = kum("B", feld);
-    var qA = cNA.map(function (x, i) { return teil(cZA[i], x); }), qB = cNB.map(function (x, i) { return teil(cZB[i], x); });
+    var qA = cNA.map(function (x, i) { return quoteMin(cZA[i], x); }), qB = cNB.map(function (x, i) { return quoteMin(cZB[i], x); });
     var dAB = qA.map(function (x, i) { return diff(qB[i], x); }), L = T.length - 1, xL = T.map(lang);
     var hk = a.hauptkennzahl, iv = hk.intervall_95 || [null, null];
     return {
@@ -152,9 +156,11 @@
   function ansichtSortiment(d) {
     var P = d.produkte || [], titel = "Sortiment je Produkt";
     if (!P.length) return leer("sortiment", titel, "Im Shop sind keine Produkte.");
-    var qv = P.map(function (p) { return teil(p.sitzungen_warenkorb, p.ansichten); });
-    var ent = P.map(function (p) { return teil(p.entfernt_stueck, p.in_warenkorb_stueck); });
-    var SA = summe(P.map(function (p) { return p.ansichten; })), SW = summe(P.map(function (p) { return p.sitzungen_warenkorb; }));
+    var qv = P.map(function (p) { return quoteMin(p.sitzungen_warenkorb, p.ansichten); });
+    var ent = P.map(function (p) { return quoteMin(p.entfernt_stueck, p.in_warenkorb_stueck); });
+    // Schnitt nur über Produkte mit genug Ansichten (wer ohne Ansicht direkt von der Startseite legt, verzerrt sonst)
+    var gute = P.filter(function (p, i) { return qv[i] !== null; });
+    var SA = summe(gute.map(function (p) { return p.ansichten; })), SW = summe(gute.map(function (p) { return p.sitzungen_warenkorb; }));
     var SR = summe(P.map(function (p) { return p.in_warenkorb_stueck; })), SE = summe(P.map(function (p) { return p.entfernt_stueck; }));
     var schnitt = teil(SW, SA), dq = qv.map(function (x) { return diff(x, schnitt); });
     var mit = P.map(function (p, i) { return i; }).filter(function (i) { return qv[i] !== null; });
@@ -175,14 +181,14 @@
         links: { titel: "Anzahl", format: function (x) { return zahl.format(x); } }, rechts: { titel: "Quote", format: function (x) { return pr0.format(x); } },
         tipp: function (i) {
           return [["Ansichten", zahl.format(P[i].ansichten), FM], ["Sitzungen mit Warenkorb", zahl.format(P[i].sitzungen_warenkorb), FB],
-            ["Warenkorb je Ansicht", q(qv[i]), FA], ["Stück rein / entfernt", zahl.format(P[i].in_warenkorb_stueck) + " / " + zahl.format(P[i].entfernt_stueck), FS],
+            ["Warenkorb je Ansicht", qm(qv[i], P[i].ansichten), FA], ["Stück rein / entfernt", zahl.format(P[i].in_warenkorb_stueck) + " / " + zahl.format(P[i].entfernt_stueck), FS],
             ["Δ zum Schnitt", pp(dq[i])]];
         }
       },
       tabelle: [["Produkt", "Ansichten", "Sitzungen mit Warenkorb", "je Ansicht", "Stück rein", "entfernt", "Δ zum Schnitt"],
-        P.map(function (p, i) { return [p.name, zahl.format(p.ansichten), zahl.format(p.sitzungen_warenkorb), q(qv[i]), zahl.format(p.in_warenkorb_stueck), zahl.format(p.entfernt_stueck), pp(dq[i])]; })],
+        P.map(function (p, i) { return [p.name, zahl.format(p.ansichten), zahl.format(p.sitzungen_warenkorb), qm(qv[i], p.ansichten), zahl.format(p.in_warenkorb_stueck), zahl.format(p.entfernt_stueck), pp(dq[i])]; })],
       bewertung: ["Welches Produkt zieht, welches wird angesehen, aber selten genommen (Kandidat für den nächsten A/B-Test).",
-        "Wer von der Startseite direkt in den Warenkorb legt, hat keine Ansicht: „je Ansicht“ kann dann fehlen oder über 100 % liegen.",
+        "Quoten erst ab " + MIN + " Ansichten. Wer von der Startseite direkt in den Warenkorb legt, hat keine Ansicht: „je Ansicht“ kann dann über 100 % liegen.",
         "Extras (Toppings, Soßen) werden nicht gemessen; dafür bräuchte add_to_cart ein neues Feld und einen neuen Bannertext."]
     };
   }
@@ -285,6 +291,7 @@
     if (!ziel || !window.ZapiDiagramm) return;
     dialogVorbereiten();
     var meinLauf = ++lauf;
+    letzteDaten = d;
     ziel.textContent = "";
     if (!d || !d.ereignisse) { ziel.hidden = true; return; }
     ziel.hidden = false;
@@ -301,25 +308,51 @@
       kachel(k3, leer("trichter", "Trichter A gegen B", text));
     }
     if (!window.ZapiDb) { abLeer("Die A/B-Tests laden gerade nicht."); return; }
-    // neuester Test (wie die A/B-Karten darunter, dort bis zu drei); ohne Haken „Probelauf-Daten einbeziehen“ ohne Probelauf-Tests
+    // Auswahl „A/B-Test in den Diagrammen“ (07.12.2026): alle Tests (ohne Haken „Probelauf-Daten einbeziehen“ ohne Probelauf-Tests).
+    // Voreinstellung: die eigene Wahl, sonst der neueste Test, der schon Sitzungen hat, sonst der neueste.
+    var wahl = document.getElementById("statistik-abtest");
+    function auswahl(liste, text) {
+      if (!wahl) return;
+      wahl.textContent = "";
+      if (!liste) { wahl.appendChild(h("option", null, text)); wahl.disabled = true; return; }
+      liste.forEach(function (t) { var o = h("option", null, t.text); o.value = t.id; wahl.appendChild(o); });
+      wahl.disabled = false;
+    }
     var filter = window.ZapiStatistikFilter ? window.ZapiStatistikFilter.probelaeufe() : Promise.resolve([]);
-    Promise.all([window.ZapiDb.from("ab_tests").select("id").order("starts_at", { ascending: false }).limit(10), filter]).then(function (y) {
+    Promise.all([window.ZapiDb.from("ab_tests").select("id,status").order("starts_at", { ascending: false }).limit(10), filter]).then(function (y) {
       var r = y[0], aus = y[1];
-      if (r.error) return abLeer("Die A/B-Tests laden gerade nicht.");
+      if (r.error) { auswahl(null, "–"); return abLeer("Die A/B-Tests laden gerade nicht."); }
       var liste = r.data.filter(function (t) { return aus.indexOf(t.id) < 0; });
-      if (!liste.length) return abLeer(aus.length ? "Ohne Probelauf gibt es noch keinen A/B-Test." : "Es ist noch kein A/B-Test angelegt (nur im SQL Editor).");
-      var id = liste[0].id;
-      return Promise.all([
-        window.ZapiDb.rpc("stats_abtest_verlauf", { p_test_id: id }),
-        window.ZapiDb.rpc("stats_abtest", { p_test_id: id })
-      ]).then(function (x) {
+      if (!liste.length) { auswahl(null, "kein Test"); return abLeer(aus.length ? "Ohne Probelauf gibt es noch keinen A/B-Test." : "Es ist noch kein A/B-Test angelegt (nur im SQL Editor)."); }
+      return Promise.all(liste.map(function (t) { return window.ZapiDb.rpc("stats_abtest_verlauf", { p_test_id: t.id }); })).then(function (verlaeufe) {
         if (meinLauf !== lauf) return;
-        if (x[0].error || x[1].error) return abLeer("Der A/B-Test „" + id + "“ lädt gerade nicht.");
-        kachel(k2, ansichtAbVerlauf(x[0].data, x[1].data));
-        kachel(k3, ansichtTrichter(x[0].data, x[1].data));
+        var info = liste.map(function (t, i) {
+          var v = verlaeufe[i].error ? null : verlaeufe[i].data;
+          var n = v ? summe((v.tage || []).map(function (x) { return x.sitzungen; })) : 0;
+          return { id: t.id, v: v, n: n, text: t.id + " (" + (t.status === "beendet" ? "beendet" : t.status === "laeuft" ? "läuft" : "Entwurf") + ", " + zahl.format(n) + " Sitzungen)" };
+        });
+        var gewaehlt = info.filter(function (t) { return t.id === abWahl; })[0] ||
+                       info.filter(function (t) { return t.n > 0; })[0] || info[0];
+        auswahl(info);
+        if (wahl) wahl.value = gewaehlt.id;
+        if (!gewaehlt.v) return abLeer("Der A/B-Test „" + gewaehlt.id + "“ lädt gerade nicht.");
+        return window.ZapiDb.rpc("stats_abtest", { p_test_id: gewaehlt.id }).then(function (x) {
+          if (meinLauf !== lauf) return;
+          if (x.error) return abLeer("Der A/B-Test „" + gewaehlt.id + "“ lädt gerade nicht.");
+          kachel(k2, ansichtAbVerlauf(gewaehlt.v, x.data));
+          kachel(k3, ansichtTrichter(gewaehlt.v, x.data));
+        });
       });
     }).catch(function () { abLeer("Die A/B-Tests laden gerade nicht."); });
   }
+
+  // eigene Wahl merken (nur für diese Seite) und die Diagramme neu zeichnen
+  var abWahl = null, letzteDaten = null;
+  document.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "statistik-abtest") return;
+    abWahl = e.target.value;
+    if (letzteDaten) zeige(letzteDaten);
+  });
 
   window.ZapiAdminDiagramme = { zeige: zeige };
 })();

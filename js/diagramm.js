@@ -86,10 +86,17 @@
       });
       // Linien mit Punkten (Punkte mit hellem Ring)
       cfg.linien.forEach(function (l) {
-        var pkt = [];
-        l.werte.forEach(function (v, i) { if (v !== null) pkt.push([xm(i), yR(v)]); });
-        svg.appendChild(s("polyline", { points: pkt.map(function (p) { return p.join(","); }).join(" "), fill: "none", stroke: l.farbe, "stroke-width": 2.5,
-          "stroke-dasharray": l.gestrichelt ? "6 4" : "none", "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        // fehlende Werte (null, z. B. zu kleiner Nenner) unterbrechen die Linie statt sie zu überbrücken
+        var pkt = [], stuecke = [[]];
+        l.werte.forEach(function (v, i) {
+          if (v === null) { if (stuecke[stuecke.length - 1].length) stuecke.push([]); return; }
+          pkt.push([xm(i), yR(v)]); stuecke[stuecke.length - 1].push([xm(i), yR(v)]);
+        });
+        stuecke.forEach(function (st) {
+          if (st.length < 2) return;
+          svg.appendChild(s("polyline", { points: st.map(function (p) { return p.join(","); }).join(" "), fill: "none", stroke: l.farbe, "stroke-width": 2.5,
+            "stroke-dasharray": l.gestrichelt ? "6 4" : "none", "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        });
         pkt.forEach(function (p) { svg.appendChild(s("circle", { cx: p[0], cy: p[1], r: n > 20 ? 3 : 4, fill: l.farbe, stroke: "#FFFFFF", "stroke-width": 2 })); });
       });
       // x-Beschriftung und kleines Delta darunter (bei vielen Punkten nur jede zweite Beschriftung)

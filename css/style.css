@@ -886,3 +886,4 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 .statistik-haken { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; cursor: pointer; min-height: 2.75rem; }
 .statistik-haken input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--schwarz); }
 .statistik-haken input:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+.statistik-steuerung select { max-width: 100%; }
