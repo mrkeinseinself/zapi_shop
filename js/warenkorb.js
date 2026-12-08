@@ -33,6 +33,89 @@
   // Statistik (nur nach Einwilligung, siehe js/statistik.js); ohne das Skript passiert nichts
   function zaehle(name, d) { if (window.ZapiStatistik) window.ZapiStatistik.melde(name, d); }
 
+  /* ---------- A/B-Test „Toppings im Warenkorb“ (Variante B, seit 08.12.2026; Arbeitspaket tracking/ab-test-topping.md) ----------
+     Nur wenn js/abtest.js für den Test TOPPING_TEST Variante B zugeteilt hat (also nur mit Haken „A/B-Tests“ im Banner).
+     Sonst (A, kein Haken, Widerruf, anderer Test) bleibt der Warenkorb wie bisher. Box und Party haben keine Toppings.
+     Das kleine Explosionsbild hat keine eigenen Klickziele (Medaillons wären unter 24 px, WCAG 2.5.8);
+     „Zutaten groß ansehen“ öffnet es im Dialog mit Medaillons wie auf der Produktseite. */
+  var TOPPING_TEST = "topping-warenkorb";
+  var toppingB = false;
+  var tpOffen = {};   // welche Topping-Felder offen sind (je Produkt), damit Neuzeichnen sie nicht schließt
+  var MEDAILLONS = {
+    champignon: ["schnittlauch:Schnittlauch", "champignons:Champignons", "parmesan:Parmesan", "bergkaese:Bergkäse", "weizen:Baguette aus Weizen", "tomatensosse:Tomatensoße", "thymian:Thymian"],
+    salami: ["schnittlauch:Schnittlauch", "salami:Salami vom Weiderind", "parmesan:Parmesan", "bergkaese:Bergkäse", "weizen:Baguette aus Weizen", "tomatensosse:Tomatensoße", "thymian:Thymian"]
+  };
+  var LAGE = [[42.2, 3.1], [73.9, 14.7], [81.8, 40.7], [59.8, 61.7], [24.6, 61.7], [2.7, 40.7], [10.5, 14.7]]; // wie produkte/*.html
+  function toppings(id) { return D.optionenFuer(id).filter(function (o) { return o.gruppe === "topping"; }); }
+  function explosion(id, mitKnoepfen, waehle) {
+    var f = h("div", { class: "flaeche" }, [
+      h("img", { src: "img/produkte/explosion-" + id + ".svg", alt: "", width: "720", height: "600" }),
+      h("img", { class: "explosion-foto", src: "bilder/zapi-" + id + ".webp", alt: "", width: "1200", height: "900" })
+    ]);
+    (MEDAILLONS[id] || []).forEach(function (z, i) {
+      var t = z.split(":"), st = "--mx: " + LAGE[i][0] + "%; --my: " + LAGE[i][1] + "%; --b: 15.56%";
+      f.appendChild(h("img", { class: "medaillon-bild", src: "bilder/medaillon-" + t[0] + ".webp", alt: "", width: "320", height: "320", style: st }));
+      if (mitKnoepfen) {
+        var k = h("button", { type: "button", class: "tp-medaillon", style: st, "aria-pressed": "false", "aria-label": "Zutat " + (i + 1) + ": " + t[1] });
+        k.addEventListener("click", function () { waehle(k, i + 1, t[1]); });
+        k.addEventListener("focus", function () { if (k.matches(":focus-visible")) waehle(k, i + 1, t[1]); });
+        f.appendChild(k);
+      }
+    });
+    return f;
+  }
+  var tpDialog = null, tpVon = null;
+  function zutatenGross(p, knopf) {
+    if (!tpDialog) {
+      tpDialog = h("dialog", { class: "tp-dialog", "aria-labelledby": "tp-dialog-titel" }, [
+        h("h2", { id: "tp-dialog-titel" }),
+        h("button", { type: "button", class: "tp-zu", "aria-label": "Großansicht schließen", text: "✕" }),
+        h("div", { class: "tp-dialog-bild" }),
+        h("p", { class: "tp-dialog-info", "aria-live": "polite" })
+      ]);
+      document.body.appendChild(tpDialog);
+      tpDialog.querySelector(".tp-zu").addEventListener("click", function () { tpDialog.close(); });
+      tpDialog.addEventListener("click", function (e) { if (e.target === tpDialog) tpDialog.close(); });
+      tpDialog.addEventListener("close", function () { if (tpVon && document.contains(tpVon)) tpVon.focus(); });
+    }
+    if (typeof tpDialog.showModal !== "function") { location.href = "produkte/" + p.id + ".html"; return; } // sehr alte Browser: Produktseite
+    tpVon = knopf;
+    var info = tpDialog.querySelector(".tp-dialog-info");
+    tpDialog.querySelector("h2").textContent = p.name + ": Was steckt drin?";
+    info.textContent = "Tipp eine Zutat an oder geh mit Tab durch.";
+    var ziel = leere(tpDialog.querySelector(".tp-dialog-bild"));
+    ziel.appendChild(explosion(p.id, true, function (k, nr, name) {
+      ziel.querySelectorAll(".tp-medaillon").forEach(function (m) { m.setAttribute("aria-pressed", m === k ? "true" : "false"); });
+      info.textContent = nr + " " + name + ". Mehr dazu auf der Produktseite.";
+    }));
+    tpDialog.showModal();
+  }
+  function toppingFeld(pos, p) {
+    var liste = toppings(p.id);
+    if (!toppingB || !liste.length) return null;
+    var key = D.schluessel(pos), name = p.name;
+    var chips = h("div", { class: "chips" }, liste.map(function (o) {
+      return h("label", { class: "chip" }, [
+        h("input", { type: "checkbox", class: "tp-wahl", value: o.id, checked: pos.optionen.indexOf(o.id) !== -1, "data-key": key }),
+        h("span", { class: "haken", "aria-hidden": "true" }), o.name
+      ]);
+    }));
+    var gross = h("button", { type: "button", class: "tp-gross", text: "Zutaten groß ansehen" });
+    gross.addEventListener("click", function () { zutatenGross(p, gross); });
+    var bild = explosion(p.id, false);
+    bild.setAttribute("role", "img");
+    bild.setAttribute("aria-label", name + " mit seinen 7 Zutaten");
+    var feld = h("details", { class: "tp", "data-produkt": p.id, open: !!tpOffen[p.id] }, [
+      h("summary", null, ["Toppings wählen ", h("span", { class: "klein", text: liste.map(function (o) { return o.name; }).join(", ") })]),
+      h("div", { class: "tp-innen" }, [
+        h("figure", { class: "tp-bild" }, [bild, h("figcaption", null, [gross])]),
+        h("fieldset", null, [h("legend", { text: "Toppings je Stück +" + euro(liste[0].cent) }), chips])
+      ])
+    ]);
+    feld.addEventListener("toggle", function () { tpOffen[p.id] = feld.open; });
+    return feld;
+  }
+
   /* ---------- Speicher ---------- */
   function lies() {
     try {
@@ -229,7 +312,8 @@
         h("span", { class: "wk-zahl-zeile", text: String(pos.menge) }),
         h("button", { type: "button", class: "wk-knopf", "data-aktion": "plus", "aria-label": "Menge von " + name + " erhöhen", disabled: pos.menge >= MAX_MENGE, text: "+" })
       ]),
-      h("p", { class: "a-summe", text: euro(stueck * pos.menge) })
+      h("p", { class: "a-summe", text: euro(stueck * pos.menge) }),
+      toppingFeld(pos, p)
     ]);
   }
 
@@ -428,11 +512,19 @@
     ]);
   }
   // purchase erst, wenn die Datenbank die Bestellung bestätigt hat; je Bestellung ein Ereignis, ohne Bestellnummer
-  // und seit 07.12.2026 ohne Betrag (die Datenbank würde ihn ohnehin verwerfen, Migration 20261207120000)
-  function zaehleKaeufe(bestellungen) {
+  // und seit 07.12.2026 ohne Betrag (die Datenbank würde ihn ohnehin verwerfen, Migration 20261207120000).
+  // Seit 08.12.2026: quantity = Anzahl Zapis mit mindestens einem Topping (leer = keins), keine Topping-Namen (Migration 20261208100000)
+  // Topping-Anzahl aus den abgeschickten Positionen (die Antwort der Datenbank enthält keine Extras)
+  function zaehleKaeufe(bestellungen, positionen) {
     (bestellungen || []).forEach(function (b) {
+      var mitTopping = (positionen || []).reduce(function (s, pos) {
+        var p = D.produkt(pos.id), tp = toppings(pos.id).map(function (o) { return o.id; });
+        var hat = p && p.art === b.fulfillment_type && pos.optionen.some(function (o) { return tp.indexOf(o) !== -1; });
+        return s + (hat ? pos.menge : 0);
+      }, 0);
       zaehle("purchase", {
         items_count: (b.items || []).reduce(function (s, i) { return s + (i.quantity || 0); }, 0),
+        quantity: mitTopping > 0 && b.fulfillment_type === "pickup" ? Math.min(99, mitTopping) : undefined,
         fulfillment: b.fulfillment_type
       });
     });
@@ -513,7 +605,7 @@
       kasseBegonnen();
       D.bestellungenAufgeben(auswahl, angaben()).then(function (erg) {
         absenden.disabled = false;
-        zaehleKaeufe(erg.bestellungen);
+        zaehleKaeufe(erg.bestellungen, auswahl);
         absenden.textContent = knopfText;
         // Angekommene Bestellungen aus dem Warenkorb nehmen (bei Teilerfolg bleibt der Rest liegen)
         var erledigt = erg.erledigt || [];
@@ -637,6 +729,38 @@
 
   /* ---------- Aktuell halten: Laden, Zurück-Taste (bfcache), anderer Tab ---------- */
   function aktualisiere() { zeigeZaehler(); zeigeWarenkorb(); }
+
+  // Variante B: Toppings in der Zeile ändern = Extras der Position ändern (gleiche Regeln wie auf der Produktseite)
+  if (kasse) {
+    kasse.addEventListener("change", function (e) {
+      var c = e.target.closest && e.target.closest("input.tp-wahl");
+      if (!c) return;
+      var liste = lies(), key = c.dataset.key;
+      var pos = liste.find(function (x) { return D.schluessel(x) === key; });
+      if (!pos) return;
+      var stelle = liste.indexOf(pos);
+      var rest = liste.filter(function (x) { return x !== pos; });   // alte Position heraus, bevor sich ihr Schlüssel ändert
+      pos.optionen = c.checked ? pos.optionen.concat([c.value]) : pos.optionen.filter(function (o) { return o !== c.value; });
+      pos = D.bereinige(pos) || pos;
+      rest.splice(stelle, 0, pos);   // Zeile bleibt an ihrer Stelle
+      schreib(rest);
+      var neu = D.schluessel(lies().find(function (x) { return x.id === pos.id && D.schluessel(x) === D.schluessel(pos); }) || pos);
+      zeigeWarenkorb();
+      var o = D.optionenFuer(pos.id).find(function (x) { return x.id === c.value; });
+      melde(D.produkt(pos.id).name + ": " + (o ? o.name : "Topping") + (c.checked ? " dazu" : " entfernt") + ". Je Stück " + euro(D.stueckpreis(pos)) + ".");
+      var wieder = kasse.querySelector('input.tp-wahl[data-key="' + CSS.escape(neu) + '"][value="' + CSS.escape(c.value) + '"]');
+      if (wieder) wieder.focus();
+    });
+  }
+  function pruefeTopping(a) {
+    var b = !!(a && a.test === TOPPING_TEST && a.variante === "B");
+    if (b !== toppingB) { toppingB = b; zeigeWarenkorb(); }
+  }
+  if (window.ZapiAbtest) {
+    window.ZapiAbtest.bereit().then(pruefeTopping);
+    document.addEventListener("zapi:abtest", function () { window.ZapiAbtest.bereit().then(pruefeTopping); });
+    document.addEventListener("zapi:einwilligung", function (e) { if (!(e.detail && e.detail.abtest)) pruefeTopping(null); });
+  }
   aktualisiere();
   if (inhalt) {
     var start = lies();

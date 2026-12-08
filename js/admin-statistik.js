@@ -23,7 +23,7 @@
   var MIN = 20;   // Quoten erst ab 20 im Nenner
   var FARBE = { champignon: "#8C6D46", salami: "#B0413E", box: "#4F6D7A", party: "#6B5B95" };
   var A = "#2E6DB4", B = "#C8102E", GRAU = "#9E9183";
-  var KENNZAHL = { warenkorb_quote: "Warenkorb-Quote", bestellquote: "Bestellquote" };
+  var KENNZAHL = { warenkorb_quote: "Warenkorb-Quote", bestellquote: "Bestellquote", topping_quote: "Topping-Quote" };
   var STATUS = { entwurf: "Entwurf", laeuft: "läuft", beendet: "beendet" };
 
   function h(tag, attrs, kinder) {
@@ -321,8 +321,9 @@
       : klar ? "Entscheiden: B wirkt besser." : schlechter ? "B nicht übernehmen: B ist schlechter." : "Kein klarer Unterschied: A behalten oder neu planen.";
     $("db-ab-urteil2").textContent = (!ende ? "Die Zahlen schwanken noch. Laufzeit und Stichprobe sind vorher festgelegt; erst danach auswerten. " : "") +
       "Vorschlag der Datenbank: " + d.vorschlag + " Entscheiden tust du.";
-    var n = Math.min(d.aufteilung_sitzungen.a, d.aufteilung_sitzungen.b), plan = t.geplant_je_variante || 1;
-    $("db-ab-stich").textContent = zahl.format(n) + " von " + zahl.format(plan) + " Sitzungen je Variante (" + prozent.format(n / plan) + ")";
+    var sp = d.stichprobe || { a: d.aufteilung_sitzungen.a, b: d.aufteilung_sitzungen.b, einheit: "Sitzungen" }; // seit 08.12.: Einheit der Hauptkennzahl
+    var n = Math.min(sp.a, sp.b), plan = t.geplant_je_variante || 1;
+    $("db-ab-stich").textContent = zahl.format(n) + " von " + zahl.format(plan) + " " + sp.einheit + " je Variante (" + prozent.format(n / plan) + ")";
     $("db-ab-fort").style.width = Math.min(100, n / plan * 100).toFixed(1) + "%";
     $("db-ab-fortschritt").setAttribute("aria-valuenow", String(Math.round(Math.min(100, n / plan * 100))));
   }
@@ -345,7 +346,8 @@
   function abVerlauf(d, v) {
     var ziel = $("db-ab-verlauf"), t = d.test;
     if (!v || !v.tage.length) { ziel.textContent = ""; ziel.appendChild(h("p", { class: "klein", text: "Noch keine Sitzungen in diesem Test." })); return; }
-    var f = t.hauptkennzahl === "bestellquote" ? "bestellt" : "warenkorb";
+    var f = t.hauptkennzahl === "bestellquote" ? "bestellt" : t.hauptkennzahl === "topping_quote" ? "topping" : "warenkorb";
+    var nf = t.hauptkennzahl === "topping_quote" ? "abholung" : "sitzungen"; // Nenner: Topping-Quote je Abhol-Bestellung
     var start = dat(String(t.start).slice(0, 10)), lauf = (d.laufzeit_tage || [0, 14])[1], je = {};
     v.tage.forEach(function (r) { je[r.tag + r.variant] = r; });
     var X = [], heuteI = -1, sA = 0, nA = 0, sB = 0, nB = 0, qA = [], qB = [], bo = [], bu = [], heuteIso = heute();
@@ -355,14 +357,14 @@
       if (k > heuteIso || (t.status === "beendet" && k > String(t.ende).slice(0, 10))) { qA.push(null); qB.push(null); bo.push(null); bu.push(null); continue; }
       heuteI = i;
       var ra = je[k + "A"], rb = je[k + "B"];
-      if (ra) { nA += ra.sitzungen; sA += ra[f]; } if (rb) { nB += rb.sitzungen; sB += rb[f]; }
+      if (ra) { nA += ra[nf] || 0; sA += ra[f] || 0; } if (rb) { nB += rb[nf] || 0; sB += rb[f] || 0; }
       var pa = teil(sA, nA), pb = teil(sB, nB);
       qA.push(pa); qB.push(pb);
       var se = pb === null ? null : Math.sqrt(pb * (1 - pb) / nB);
       bo.push(se === null ? null : pb + 1.96 * se); bu.push(se === null ? null : pb - 1.96 * se);
     }
     var cfg = {
-      titel: KENNZAHL[t.hauptkennzahl] + " kumuliert", beschreibung: "ab " + MIN + " Sitzungen je Variante",
+      titel: KENNZAHL[t.hauptkennzahl] + " kumuliert", beschreibung: "ab " + MIN + (nf === "abholung" ? " Abhol-Bestellungen" : " Sitzungen") + " je Variante",
       x: X.map(function (k, i) { return "Tag " + (i + 1); }), xKurz: X.map(function (k, i) { return String(i + 1); }),
       balken: [], linien: [{ name: "A (wie bisher)", farbe: A, werte: qA }, { name: "B", farbe: B, werte: qB }],
       baender: [{ name: "95-%-Band von B", farbe: B, oben: bo, unten: bu }], referenz: [{ name: "Ziel " + pr0.format(Number(t.ziel)), wert: Number(t.ziel) }],

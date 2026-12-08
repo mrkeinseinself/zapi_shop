@@ -12,7 +12,7 @@
   var zahl = new Intl.NumberFormat("de-DE");
   var datum = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
   var NAMEN = { laeuft: "läuft", beendet: "beendet", entwurf: "Entwurf" };
-  var KENNZAHL = { warenkorb_quote: "Warenkorb-Quote", bestellquote: "Bestellquote" };
+  var KENNZAHL = { warenkorb_quote: "Warenkorb-Quote", bestellquote: "Bestellquote", topping_quote: "Topping-Quote" };
   var TITEL = ["Hypothese", "Varianten", "Kennzahlen", "Stichprobe und Laufzeit", "Prüfen und starten"];
   var PRUEF = [
     "Beide Fassungen nennen die Pflichthinweise (Preis, „inkl. MwSt.“ bzw. „zzgl. Versand“).",
