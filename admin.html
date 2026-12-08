@@ -22,7 +22,6 @@
 <script src="js/warenkorb.js" defer></script>
 <script src="js/admin.js" defer></script>
 <script src="js/diagramm.js" defer></script>
-<script src="js/admin-diagramme.js" defer></script>
 <script src="js/admin-statistik.js" defer></script>
 <script src="js/admin-abtest.js" defer></script>
 </head>
@@ -76,22 +75,101 @@
       <div class="reiter-inhalt" role="tabpanel" id="panel-statistik" aria-labelledby="tab-statistik" hidden>
         <section aria-labelledby="titel-statistik">
           <h2 id="titel-statistik">Statistik</h2>
-          <p class="klein">Nur Besuche mit „Annehmen“ im Banner. Admins zählen nicht. Die Zahlen rechnet die Datenbank, Rohdaten bleiben 30 Tage.</p>
-          <div class="statistik-steuerung">
-            <label for="statistik-zeitraum">Zeitraum</label>
-            <select id="statistik-zeitraum">
-              <option value="1">Letzte 24 Stunden</option>
-              <option value="7">Letzte 7 Tage</option>
-              <option value="30" selected>Letzte 30 Tage</option>
-            </select>
-            <button type="button" class="button" id="statistik-neu">Aktualisieren</button>
-            <label class="statistik-haken"><input type="checkbox" id="statistik-probelauf" checked> Probelauf-Daten einbeziehen</label>
-            <label for="statistik-abtest">A/B-Test in den Diagrammen</label>
-            <select id="statistik-abtest" disabled><option>wird geladen …</option></select>
+          <p class="klein">Nur Besuche mit „Annehmen“ im Banner. Admins zählen nicht. Die Zahlen rechnet die Datenbank. Rohdaten bleiben 30 Tage, deshalb reicht der Zeitraum höchstens 30 Tage zurück.</p>
+          <div class="db-leiste" role="group" aria-label="Filter der Statistik">
+            <div class="db-gruppe" id="db-zeit" role="group" aria-labelledby="db-zeit-titel">
+              <b id="db-zeit-titel">Zeitraum</b>
+              <button type="button" class="db-chip" data-tage="1" aria-pressed="false">Heute</button>
+              <button type="button" class="db-chip" data-tage="7" aria-pressed="true">7 Tage</button>
+              <button type="button" class="db-chip" data-tage="30" aria-pressed="false">30 Tage</button>
+              <label for="db-von">von</label><input type="date" id="db-von">
+              <label for="db-bis">bis</label><input type="date" id="db-bis">
+            </div>
+            <div class="db-gruppe" id="db-produkte" role="group" aria-labelledby="db-produkte-titel"><b id="db-produkte-titel">Produkte</b></div>
+            <div class="db-gruppe">
+              <label class="statistik-haken"><input type="checkbox" id="statistik-probelauf" checked> Probelauf-Daten einbeziehen</label>
+              <label class="statistik-haken"><input type="checkbox" id="db-live"> <span id="db-live-marke" class="db-live-punkt" aria-hidden="true"></span> Live (jede Minute)</label>
+              <button type="button" class="button" id="statistik-neu">Aktualisieren</button>
+            </div>
           </div>
           <p id="statistik-status" role="status" class="klein"></p>
-          <div id="statistik-diagramme" class="dia-raster" hidden></div>
-          <div id="statistik-inhalt"></div>
+
+          <h3 class="db-titel">Auf einen Blick</h3>
+          <p class="klein" id="db-vergleich"></p>
+          <ul class="db-kpis" id="db-kpis"></ul>
+
+          <div class="db-raster">
+            <section class="db-karte" aria-labelledby="db-verlauf-titel">
+              <div class="db-karte-kopf">
+                <h3 id="db-verlauf-titel">Besuche und Quoten je Tag</h3>
+                <div class="db-gruppe" role="group" aria-label="Säulen">
+                  <button type="button" class="db-chip" id="db-s-ges" aria-pressed="true">Säulen gesamt</button>
+                  <button type="button" class="db-chip" id="db-s-stap" aria-pressed="false">gestapelt nach Produkt</button>
+                  <button type="button" class="button dia-knopf" id="db-verlauf-gross" aria-haspopup="dialog">Groß</button>
+                </div>
+              </div>
+              <div id="db-verlauf"></div>
+            </section>
+            <section class="db-karte" aria-labelledby="db-trichter-titel">
+              <h3 id="db-trichter-titel">Trichter: Wo gehen Besucher verloren?</h3>
+              <p class="klein">Anteil an allen Sitzungen</p>
+              <div id="db-trichter"></div>
+            </section>
+          </div>
+
+          <section class="db-karte" aria-labelledby="db-sort-titel">
+            <div class="db-karte-kopf"><h3 id="db-sort-titel">Sortiment: Warenkorb je Ansicht</h3><span class="klein" id="db-sort-hinweis"></span></div>
+            <div id="db-sortiment"></div>
+          </section>
+
+          <details class="db-details">
+            <summary>Alle Zahlen als Tabellen</summary>
+            <div id="statistik-inhalt"></div>
+          </details>
+
+          <section class="db-ab" aria-labelledby="db-ab-titel">
+            <div class="db-ab-kopf">
+              <h2 id="db-ab-titel">A/B-Analyse</h2>
+              <label for="statistik-abtest">Test</label>
+              <select id="statistik-abtest" disabled><option>wird geladen …</option></select>
+              <span class="db-pille" id="db-ab-pille"></span>
+            </div>
+            <p class="klein" id="db-ab-leer" hidden></p>
+            <div id="db-ab-inhalt">
+              <p class="klein" id="db-ab-hyp"></p>
+              <div class="db-ampel" id="db-ab-ampel">
+                <span class="db-ampel-symbol" id="db-ab-symbol" aria-hidden="true"></span>
+                <div>
+                  <p class="db-ampel-urteil" id="db-ab-urteil"></p>
+                  <p class="klein" id="db-ab-urteil2"></p>
+                  <p class="klein">Stichprobe: <span id="db-ab-stich"></span></p>
+                  <div class="db-fortschritt" id="db-ab-fortschritt" role="progressbar" aria-label="Stichprobe erreicht in Prozent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="db-ab-fort"></span></div>
+                </div>
+              </div>
+              <div class="db-ab-raster">
+                <section class="db-karte" aria-labelledby="db-ab-tab-titel">
+                  <h3 id="db-ab-tab-titel">A gegen B</h3>
+                  <div class="tabelle-rahmen">
+                    <table class="admin-tabelle db-ab-tabelle">
+                      <caption class="unsichtbar">Quoten je Variante, Unterschied B minus A in Prozentpunkten mit 95-%-Intervall und p-Wert; Sitzungen je Variante mit Prüfung der Aufteilung</caption>
+                      <thead><tr><th scope="col">Kennzahl</th><th scope="col">A</th><th scope="col">B</th><th scope="col">B − A in Pp.<br><span class="klein">95-%-Intervall, p-Wert</span></th></tr></thead>
+                      <tbody id="db-ab-zeilen"></tbody>
+                    </table>
+                  </div>
+                  <p class="klein" id="db-ab-ziel"></p>
+                  <p class="klein">Pp. = Prozentpunkte. Liegt das Intervall ganz über 0, ist B mit 95 % Sicherheit besser.</p>
+                </section>
+                <section class="db-karte" aria-labelledby="db-ab-v-titel">
+                  <div class="db-karte-kopf">
+                    <h3 id="db-ab-v-titel">Quote im Verlauf des Tests</h3>
+                    <button type="button" class="button dia-knopf" id="db-ab-gross" aria-haspopup="dialog">Groß</button>
+                  </div>
+                  <div id="db-ab-verlauf"></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
           <dialog id="dia-gross" class="dia-dialog" aria-labelledby="dia-gross-titel">
             <div class="dia-dlg">
               <div class="dia-dlg-kopf">

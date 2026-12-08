@@ -23,7 +23,9 @@
 
   /* cfg: { titel, beschreibung, x: [Beschriftung], xKurz: [kurz], delta: [Text], deltaTitel,
             balken: [{name, farbe, werte}], linien: [{name, farbe, werte, gestrichelt}],
-            links: {titel, format}, rechts: {titel, format}, tipp: function(i) -> [[Name, Wert, farbe?]] } */
+            links: {titel, format}, rechts: {titel, format}, tipp: function(i) -> [[Name, Wert, farbe?]] }
+     Seit 08.12.2026 (Dashboard Tag 52): gestapelt: true (Balken übereinander), baender: [{name, farbe, unten, oben}] (Fläche, rechte Achse),
+     referenz: [{name, wert}] (gestrichelte Linie, rechte Achse), heute: Index des letzten gemessenen Punkts (danach grau „noch n Tage“). */
   function kombi(ziel, cfg) {
     ziel.textContent = "";
     var rahmen = h("figure", "dg");
@@ -34,13 +36,16 @@
 
     // Legende (immer bei >= 2 Reihen; Form zeigt Balken oder Linie)
     var leg = h("ul", "dg-legende");
+    cfg.baender = cfg.baender || []; cfg.referenz = cfg.referenz || [];
     cfg.balken.concat(cfg.linien).forEach(function (r) {
       var li = h("li");
       var m = h("span", r.werte && cfg.balken.indexOf(r) >= 0 ? "dg-l-balken" : (r.gestrichelt ? "dg-l-linie gestrichelt" : "dg-l-linie"));
       m.style.setProperty("--f", r.farbe);
-      li.appendChild(m); li.appendChild(document.createTextNode(r.name + (cfg.balken.indexOf(r) >= 0 ? " (links)" : " (rechts)")));
+      li.appendChild(m); li.appendChild(document.createTextNode(r.name + (!cfg.balken.length ? "" : cfg.balken.indexOf(r) >= 0 ? " (links)" : " (rechts)")));
       leg.appendChild(li);
     });
+    cfg.baender.forEach(function (b) { var li = h("li"), m = h("span", "dg-l-band"); m.style.setProperty("--f", b.farbe); li.appendChild(m); li.appendChild(document.createTextNode(b.name)); leg.appendChild(li); });
+    cfg.referenz.forEach(function (b) { var li = h("li"), m = h("span", "dg-l-linie gestrichelt"); m.style.setProperty("--f", "#5E574E"); li.appendChild(m); li.appendChild(document.createTextNode(b.name)); leg.appendChild(li); });
     rahmen.appendChild(leg);
 
     var buehne = h("div", "dg-buehne");
@@ -55,8 +60,17 @@
       var schmal = B < 520;
       var R = { l: 52, r: 56, o: 30, u: cfg.delta ? 50 : 34 };
       var w = B - R.l - R.r, hh = H - R.o - R.u;
-      var maxL = Math.max.apply(null, cfg.balken.map(function (b) { return Math.max.apply(null, b.werte); }));
-      var maxR = Math.max.apply(null, cfg.linien.map(function (l) { return Math.max.apply(null, l.werte.filter(function (v) { return v !== null; })); }));
+      var ohneL = !cfg.balken.length;
+      if (ohneL) R.l = 12;
+      var maxL = ohneL ? 1 : cfg.gestapelt
+        ? Math.max.apply(null, cfg.x.map(function (_, i) { return cfg.balken.reduce(function (a, b) { return a + (b.werte[i] || 0); }, 0); }))
+        : Math.max.apply(null, cfg.balken.map(function (b) { return Math.max.apply(null, b.werte); }));
+      var rechtsWerte = [];
+      cfg.linien.forEach(function (l) { rechtsWerte = rechtsWerte.concat(l.werte); });
+      cfg.baender.forEach(function (b) { rechtsWerte = rechtsWerte.concat(b.oben); });
+      cfg.referenz.forEach(function (b) { rechtsWerte.push(b.wert); });
+      var maxR = Math.max.apply(null, rechtsWerte.filter(function (v) { return v !== null && v !== undefined; }).concat([0]));
+      w = B - R.l - R.r;
       var sL = skala(maxL, 4), sR = skala(maxR, 4);
       var band = w / n, yL = function (v) { return R.o + hh - v / sL.max * hh; }, yR = function (v) { return R.o + hh - v / sR.max * hh; };
       var xm = function (i) { return R.l + band * i + band / 2; };
@@ -66,18 +80,46 @@
       // Raster (nur links ausgerichtet) und Achsen
       for (var t = 0; t <= sL.max + 1e-9; t += sL.schritt) {
         var y = yL(t);
+        if (ohneL) break;
         svg.appendChild(s("line", { x1: R.l, x2: R.l + w, y1: y, y2: y, class: t === 0 ? "dg-null" : "dg-raster" }));
         svg.appendChild(s("text", { x: R.l - 8, y: y + 4, class: "dg-achse", "text-anchor": "end" }, cfg.links.format(t)));
       }
+      if (ohneL) for (var t2 = 0; t2 <= sR.max + 1e-9; t2 += sR.schritt) svg.appendChild(s("line", { x1: R.l, x2: R.l + w, y1: yR(t2), y2: yR(t2), class: t2 === 0 ? "dg-null" : "dg-raster" }));
+      // Rest der Laufzeit (A/B-Test läuft noch): grau ab „heute“
+      if (cfg.heute !== undefined && cfg.heute < n - 1) {
+        var xh = xm(cfg.heute);
+        svg.appendChild(s("rect", { x: xh, y: R.o, width: R.l + w - xh, height: hh, class: "dg-rest" }));
+        svg.appendChild(s("line", { x1: xh, x2: xh, y1: R.o, y2: R.o + hh, class: "dg-heute" }));
+        svg.appendChild(s("text", { x: xh - 4, y: R.o + hh - 6, class: "dg-achse", "text-anchor": "end" }, "heute"));
+        svg.appendChild(s("text", { x: (xh + R.l + w) / 2, y: R.o + 16, class: "dg-achse", "text-anchor": "middle" }, "noch " + (n - 1 - cfg.heute) + " Tage"));
+      }
+      // Bänder (z. B. 95-%-Intervall) und Bezugslinien (z. B. Ziel) auf der rechten Achse
+      cfg.baender.forEach(function (b) {
+        var oben = [], unten = [];
+        b.oben.forEach(function (v, i) { if (v !== null && b.unten[i] !== null) { oben.push(xm(i) + "," + yR(Math.min(v, sR.max))); unten.unshift(xm(i) + "," + yR(Math.max(b.unten[i], 0))); } });
+        if (oben.length > 1) svg.appendChild(s("polygon", { points: oben.concat(unten).join(" "), fill: b.farbe, "fill-opacity": 0.16, stroke: "none" }));
+      });
+      cfg.referenz.forEach(function (b) {
+        svg.appendChild(s("line", { x1: R.l, x2: R.l + w, y1: yR(b.wert), y2: yR(b.wert), class: "dg-referenz" }));
+        svg.appendChild(s("text", { x: R.l + w - 4, y: yR(b.wert) - 6, class: "dg-achse", "text-anchor": "end" }, b.name));
+      });
       for (var u = 0; u <= sR.max + 1e-9; u += sR.schritt) {
         svg.appendChild(s("text", { x: R.l + w + 8, y: yR(u) + 4, class: "dg-achse" }, cfg.rechts.format(u)));
       }
-      svg.appendChild(s("text", { x: 4, y: 11, class: "dg-achse dg-achstitel" }, cfg.links.titel));
+      if (!ohneL) svg.appendChild(s("text", { x: 4, y: 11, class: "dg-achse dg-achstitel" }, cfg.links.titel));
       svg.appendChild(s("text", { x: B - 4, y: 11, class: "dg-achse dg-achstitel", "text-anchor": "end" }, cfg.rechts.titel));
       // Balken: je x-Punkt nebeneinander, 2 px Lücke, oben gerundet, unten auf der Nulllinie
-      var nb = cfg.balken.length, innen = Math.min(band * 0.7, 56), bw = Math.max((innen - (nb - 1) * 2) / nb, 3);
+      var nb = cfg.gestapelt ? 1 : cfg.balken.length, innen = Math.min(band * 0.7, 56), bw = Math.max((innen - (nb - 1) * 2) / nb, 3);
+      var sockel = cfg.x.map(function () { return 0; });
       cfg.balken.forEach(function (b, k) {
         b.werte.forEach(function (v, i) {
+          if (cfg.gestapelt) {   // übereinander, 2 px Lücke in Grundfarbe, nur das oberste Stück oben gerundet
+            if (!v) return;
+            var xs = xm(i) - innen / 2, yo = yL(sockel[i] + v), yu = yL(sockel[i]) - (sockel[i] ? 1 : 0);
+            sockel[i] += v;
+            svg.appendChild(s("rect", { x: xs, y: yo, width: innen, height: Math.max(0, yu - yo - 1), fill: b.farbe, class: "dg-balken" }));
+            return;
+          }
           var x0 = xm(i) - innen / 2 + k * (bw + 2), y0 = yL(v), hv = R.o + hh - y0, r = Math.min(4, bw / 2, hv);
           var d = "M" + x0 + "," + (R.o + hh) + "V" + (y0 + r) + "Q" + x0 + "," + y0 + " " + (x0 + r) + "," + y0 + "H" + (x0 + bw - r) +
             "Q" + (x0 + bw) + "," + y0 + " " + (x0 + bw) + "," + (y0 + r) + "V" + (R.o + hh) + "Z";

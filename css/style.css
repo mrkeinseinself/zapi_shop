@@ -920,3 +920,68 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 .ab-pruef label { display: flex; gap: 0.5rem; align-items: flex-start; }
 .ab-pruef input { margin-top: 0.3rem; flex: none; }
 .ab-sql { background: #FFFFFF; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.875rem; }
+
+/* Reiter „Statistik“ als Dashboard (08.12.2026, js/admin-statistik.js). Grün/Rot nur für besser/schlechter, immer mit ▲/▼. */
+.db-leiste { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; padding: 0.75rem 0; margin: 0 0 0.5rem; border-top: 3px solid var(--schwarz); border-bottom: 3px solid var(--schwarz); }
+.db-gruppe { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.db-gruppe > b { font-size: 0.875rem; margin-right: 0.25rem; }
+.db-gruppe label { font-size: 0.875rem; }
+.db-gruppe input[type="date"] { font: inherit; font-size: 0.875rem; padding: 0.3rem 0.4rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; background: #FFFFFF; max-width: 100%; }
+.db-chip { font: inherit; font-size: 0.875rem; padding: 0.35rem 0.75rem; border: 2px solid var(--schwarz); border-radius: 999px; background: #FFFFFF; color: var(--schwarz); cursor: pointer; }
+.db-chip[aria-pressed="true"] { background: var(--schwarz); color: #FFFFFF; }
+.db-chip:focus-visible, .db-details summary:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 3px; }
+.db-live-punkt { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: #9E9183; }
+.db-live-punkt.an { background: #17803D; animation: db-puls 1.6s infinite; }
+@keyframes db-puls { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .db-live-punkt.an { animation: none; } }
+.db-titel { margin: 1rem 0 0; }
+.db-kpis { list-style: none; margin: 0.5rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; }
+.db-kpi { background: #FFFFFF; border: 2px solid var(--schwarz); border-radius: 0.75rem; padding: 0.6rem 0.75rem; min-width: 0; }
+.db-kpi p { margin: 0; }
+.db-kpi-name { font-size: 0.875rem; font-weight: 700; }
+.db-kpi-wert { font-size: 1.75rem; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.db-kpi-grund { font-size: 0.875rem; color: #5E574E; }
+.db-delta { font-size: 0.875rem; font-weight: 700; }
+.db-spark { display: block; width: 100%; height: 1.75rem; margin-top: 0.25rem; }
+.gut { color: #17803D; }
+.schlecht { color: #B00020; }
+.gleich { color: #5E574E; }
+.db-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.admin-seite section.db-karte { background: #FFFFFF; border: 2px solid var(--schwarz); border-radius: 0.75rem; padding: 0.75rem 1rem; margin: 0 0 1rem; min-width: 0; }
+.db-karte h3 { margin: 0 0 0.25rem; font-size: 1rem; color: var(--schwarz); }
+.db-karte-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.db-zeile { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 4.5rem; gap: 0.5rem; align-items: center; font-size: 0.875rem; margin: 0.35rem 0; }
+.db-zeile-sort { grid-template-columns: 8.5rem minmax(0, 1fr) 6.5rem 7.5rem; }
+.db-balken { position: relative; height: 0.9rem; background: #EFE9DF; border-radius: 3px; }
+.db-balken > span { position: absolute; inset: 0 auto 0 0; background: var(--schwarz); border-radius: 3px; }
+.db-balken > span.db-balken-ende { background: var(--rot); }
+.db-schnitt { position: absolute; top: -0.2rem; bottom: -0.2rem; border-left: 2px solid #5E574E; }
+.db-zahl { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.db-verlust { font-size: 0.875rem; color: #5E574E; margin: 0 0 0 9rem; }
+.db-details { margin: 0 0 1.5rem; }
+.db-details summary { cursor: pointer; font-weight: 700; padding: 0.5rem 0; }
+.admin-seite section.db-ab { border: 3px solid var(--schwarz); border-radius: 1rem; padding: 1rem; margin: 1.5rem 0 0; }
+.db-ab-kopf { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 0.5rem; }
+.db-ab-kopf h2 { margin: 0; }
+.db-ab-kopf select { font: inherit; font-size: 0.875rem; padding: 0.35rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; background: #FFFFFF; max-width: 100%; }
+.db-pille { font-size: 0.875rem; font-weight: 700; padding: 0.2rem 0.75rem; border: 2px solid var(--schwarz); border-radius: 999px; background: #FFFFFF; }
+.db-pille:empty { display: none; }
+.db-ampel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: center; background: #FFFFFF; border-left: 8px solid #9E9183; border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 0.75rem 0 1rem; }
+.db-ampel p { margin: 0 0 0.25rem; }
+.db-ampel.gelb { border-left-color: #B7791F; }
+.db-ampel.gruen { border-left-color: #17803D; }
+.db-ampel.rot { border-left-color: #B00020; }
+.db-ampel-symbol { font-size: 1.75rem; font-weight: 900; }
+.db-ampel-urteil { font-weight: 800; }
+.db-fortschritt { height: 0.6rem; background: #EFE9DF; border-radius: 0.3rem; overflow: hidden; }
+.db-fortschritt span { display: block; height: 100%; background: var(--schwarz); }
+.db-ab-raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.db-ab-tabelle { min-width: 0; width: 100%; }
+.db-ab-tabelle th, .db-ab-tabelle td { vertical-align: top; padding: 0.5rem 0.4rem; }
+.db-ab-tabelle td.zahl { white-space: nowrap; }
+.dg-l-band { display: inline-block; width: 0.9rem; height: 0.65rem; background: var(--f); opacity: 0.25; margin-right: 0.35rem; vertical-align: middle; }
+.dg-rest { fill: #EFE9DF; opacity: 0.7; }
+.dg-heute { stroke: var(--schwarz); stroke-dasharray: 2 3; }
+.dg-referenz { stroke: #5E574E; stroke-dasharray: 5 4; }
+@media (max-width: 60em) { .db-raster, .db-ab-raster { grid-template-columns: 1fr; } }
+@media (max-width: 30em) { .db-zeile, .db-zeile-sort { grid-template-columns: 6.5rem minmax(0, 1fr) auto; } .db-zeile-sort > :last-child { grid-column: 2 / -1; text-align: left; } .db-verlust { margin-left: 7rem; } }
