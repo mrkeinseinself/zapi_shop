@@ -331,16 +331,18 @@
     var t = d.test, tb = $("db-ab-zeilen"); tb.textContent = "";
     function zeile(name, unter, v) {
       var iv = v.intervall_95 || [null, null], u = v.unterschied, gut = u > 0.0005, schlecht = u < -0.0005;
-      var delta = h("td", { class: "zahl" }, [h("span", { class: gut ? "gut" : schlecht ? "schlecht" : "gleich", "aria-hidden": "true", text: gut ? "▲ " : schlecht ? "▼ " : "● " }), pp(u).replace(" Pp.", ""),
-        h("br"), h("span", { class: "klein", text: iv[0] === null ? "–" : pp(iv[0]).replace(" Pp.", "") + " bis " + pp(iv[1]).replace(" Pp.", "") }), h("br"), h("span", { class: "klein", text: pwert(v.p_wert).charAt(0) === "<" ? "p " + pwert(v.p_wert) : "p = " + pwert(v.p_wert) })]);
+      var delta = h("td", { class: "zahl", "data-l": "B − A in Pp." }, [
+        h("span", { class: "db-z" }, [h("span", { class: gut ? "gut" : schlecht ? "schlecht" : "gleich", "aria-hidden": "true", text: gut ? "▲ " : schlecht ? "▼ " : "● " }), pp(u).replace(" Pp.", "")]),
+        h("span", { class: "db-z klein", text: iv[0] === null ? "–" : "95 %: " + pp(iv[0]).replace(" Pp.", "") + " bis " + pp(iv[1]).replace(" Pp.", "") }),
+        h("span", { class: "db-z klein", text: pwert(v.p_wert).charAt(0) === "<" ? "p " + pwert(v.p_wert) : "p = " + pwert(v.p_wert) })]);
       tb.appendChild(h("tr", null, [h("th", { scope: "row" }, [name, h("br"), h("span", { class: "klein", text: unter })]),
-        h("td", { class: "zahl", text: quote(v.quote_a) }), h("td", { class: "zahl", text: quote(v.quote_b) }), delta]));
+        h("td", { class: "zahl", "data-l": "A (wie bisher)", text: quote(v.quote_a) }), h("td", { class: "zahl", "data-l": "B", text: quote(v.quote_b) }), delta]));
     }
     zeile(KENNZAHL[t.hauptkennzahl], "Hauptkennzahl", d.hauptkennzahl);
     zeile(KENNZAHL[t.leitplanke], "Leitplanke", d.leitplanke);
     var a = d.aufteilung_sitzungen;
-    tb.appendChild(h("tr", null, [h("th", { scope: "row", text: "Sitzungen" }), h("td", { class: "zahl", text: zahl.format(a.a) }), h("td", { class: "zahl", text: zahl.format(a.b) }),
-      h("td", { class: "zahl" }, [h("span", { class: a.auffaellig ? "schlecht" : "gut", text: a.auffaellig ? "✕ auffällig" : "✓ in Ordnung" }), h("br"), h("span", { class: "klein", text: "Aufteilung, p = " + pwert(a.p_wert) })])]));
+    tb.appendChild(h("tr", null, [h("th", { scope: "row", text: "Sitzungen" }), h("td", { class: "zahl", "data-l": "A (wie bisher)", text: zahl.format(a.a) }), h("td", { class: "zahl", "data-l": "B", text: zahl.format(a.b) }),
+      h("td", { class: "zahl", "data-l": "Aufteilung" }, [h("span", { class: "db-z " + (a.auffaellig ? "schlecht" : "gut"), text: a.auffaellig ? "✕ auffällig" : "✓ in Ordnung" }), h("span", { class: "db-z klein", text: "Chi-Quadrat p = " + pwert(a.p_wert) })])]));
     $("db-ab-ziel").textContent = "Ziel: " + KENNZAHL[t.hauptkennzahl] + " von " + quote(t.ausgang) + " auf " + quote(t.ziel) + " (vorher festgelegt).";
   }
   function abVerlauf(d, v) {
