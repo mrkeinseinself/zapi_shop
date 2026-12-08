@@ -132,10 +132,10 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 }
 
 /* ===== 4. Produkte ===== */
-.raster { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, 1fr); list-style: none; padding: 0; margin: 0 0 2rem; }
+.raster { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 0 2rem; }
 /* breit: 4 nebeneinander, mittel: 2 x 2, sehr schmal oder 200 % Zoom: 1 Spalte */
-@media (min-width: 64rem) { .raster { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 36rem) { .raster { grid-template-columns: 1fr; } }
+@media (min-width: 64rem) { .raster { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 36rem) { .raster { grid-template-columns: minmax(0, 1fr); } }
 .karte {
   background: var(--creme); border: 3px solid var(--schwarz); border-radius: 1.25rem;
   padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;
@@ -676,6 +676,21 @@ legend { font-weight: 900; padding: 0; }
 .admin-tabelle input[type="text"] { font: inherit; padding: 0.5rem; min-height: 2.75rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; width: 7rem; }
 .admin-tabelle input[aria-invalid="true"], .feld input[aria-invalid="true"] { border-color: var(--rot); border-width: 3px; }
 .admin-tabelle .button { padding: 0.5rem 1rem; }
+/* Handy und kleines Tablet: Tabellen mit Klasse „karten“ (Admin Shop und Statistik, Datenschutz) als Karte je Zeile, Beschriftung aus der Spaltenüberschrift (data-l) */
+@media (max-width: 50em) {
+  table.karten { min-width: 0; width: 100%; }
+  table.karten, table.karten tbody, table.karten tr, table.karten th, table.karten td { display: block; }
+  table.karten thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.karten tr { border-bottom: 2px solid var(--schwarz); padding: 0.5rem 0; }
+  table.karten tr:last-child { border-bottom: 0; }
+  table.karten th, table.karten td { border: 0; padding: 0.25rem 0.75rem; }
+  table.karten tbody th { font-size: 1.125rem; }
+  table.karten tbody th[data-l]::before { content: attr(data-l) " "; }
+  table.karten td { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; overflow-wrap: anywhere; }
+  table.karten td[data-l]::before { content: attr(data-l); font-weight: 700; }
+  table.karten td:not([data-l]) { justify-content: flex-end; }
+  table.karten td.zahl { text-align: right; }
+}
 
 /* hidden gilt immer, auch bei Elementen mit display: grid/flex (z. B. inaktive Produktkarte) */
 [hidden] { display: none !important; }
@@ -950,7 +965,7 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 .admin-seite section.db-karte { background: #FFFFFF; border: 2px solid var(--schwarz); border-radius: 0.75rem; padding: 0.75rem 1rem; margin: 0 0 1rem; min-width: 0; }
 .db-karte h3 { margin: 0 0 0.25rem; font-size: 1rem; color: var(--schwarz); }
 .db-karte-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.db-zeile { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 4.5rem; gap: 0.5rem; align-items: center; font-size: 0.875rem; margin: 0.35rem 0; }
+.db-zeile { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) max-content; gap: 0.5rem; align-items: center; font-size: 0.875rem; margin: 0.35rem 0; }
 .db-zeile-sort { grid-template-columns: 8.5rem minmax(0, 1fr) 6.5rem 7.5rem; }
 .db-balken { position: relative; height: 0.9rem; background: #EFE9DF; border-radius: 3px; }
 .db-balken > span { position: absolute; inset: 0 auto 0 0; background: var(--schwarz); border-radius: 3px; }
@@ -1045,3 +1060,6 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
                 border: 0; border-radius: 50%; background: transparent; padding: 0; cursor: pointer; }
 .tp-medaillon:hover, .tp-medaillon[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--schwarz), 6px 8px 0 4px var(--rot); }
 .tp-dialog-info { min-height: 3rem; margin: 0.75rem 0 0; padding-left: 0.75rem; border-left: 4px solid var(--rot); }
+
+/* Große Schrift (bis 200 %) und schmale Geräte: lange Wörter umbrechen statt hinausragen (Ansichtsprüfung 08.12.2026) */
+h1, h2, h3, .karte, .artikel, .db-zeile-name { overflow-wrap: break-word; hyphens: auto; }

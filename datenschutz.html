@@ -76,14 +76,14 @@
     <section aria-labelledby="ds-browser">
       <h2 id="ds-browser">Was im Browser gespeichert wird</h2>
       <div class="tabelle-rahmen">
-        <table>
+        <table class="karten">
           <thead><tr><th scope="col">Eintrag</th><th scope="col">Wann</th><th scope="col">Wozu</th><th scope="col">Wie lange</th></tr></thead>
           <tbody>
-            <tr><th scope="row">zapi-warenkorb (localStorage)</th><td>erst, wenn du etwas in den Warenkorb legst</td><td>dein Warenkorb</td><td>bis der Warenkorb leer ist</td></tr>
-            <tr><th scope="row">Anmeldung (localStorage, von Supabase)</th><td>erst, wenn du dich anmeldest oder als Gast bestellst</td><td>angemeldet bleiben</td><td>bis zur Abmeldung</td></tr>
-            <tr><th scope="row">zapi-einwilligung (localStorage)</th><td>wenn du im Banner wählst</td><td>deine Wahl merken, ohne Kennung</td><td>bis du sie änderst oder den Speicher löschst</td></tr>
-            <tr><th scope="row">zapi-statistik (sessionStorage)</th><td>nur mit Haken „Statistik“</td><td>Zufallsnummer für deinen Besuch</td><td>bis der Tab zu ist, neu nach 30 Minuten Pause</td></tr>
-            <tr><th scope="row">zapi-abtest (localStorage)</th><td>nur mit Haken „A/B-Tests“ und nur, solange ein A/B-Test läuft</td><td>Testnummer und welche Fassung du siehst</td><td>gilt bis zum Testende (höchstens 28 Tage); gelöscht beim Widerruf oder beim ersten Besuch nach Testende</td></tr>
+            <tr><th scope="row">zapi-warenkorb (localStorage)</th><td data-l="Wann">erst, wenn du etwas in den Warenkorb legst</td><td data-l="Wozu">dein Warenkorb</td><td data-l="Wie lange">bis der Warenkorb leer ist</td></tr>
+            <tr><th scope="row">Anmeldung (localStorage, von Supabase)</th><td data-l="Wann">erst, wenn du dich anmeldest oder als Gast bestellst</td><td data-l="Wozu">angemeldet bleiben</td><td data-l="Wie lange">bis zur Abmeldung</td></tr>
+            <tr><th scope="row">zapi-einwilligung (localStorage)</th><td data-l="Wann">wenn du im Banner wählst</td><td data-l="Wozu">deine Wahl merken, ohne Kennung</td><td data-l="Wie lange">bis du sie änderst oder den Speicher löschst</td></tr>
+            <tr><th scope="row">zapi-statistik (sessionStorage)</th><td data-l="Wann">nur mit Haken „Statistik“</td><td data-l="Wozu">Zufallsnummer für deinen Besuch</td><td data-l="Wie lange">bis der Tab zu ist, neu nach 30 Minuten Pause</td></tr>
+            <tr><th scope="row">zapi-abtest (localStorage)</th><td data-l="Wann">nur mit Haken „A/B-Tests“ und nur, solange ein A/B-Test läuft</td><td data-l="Wozu">Testnummer und welche Fassung du siehst</td><td data-l="Wie lange">gilt bis zum Testende (höchstens 28 Tage); gelöscht beim Widerruf oder beim ersten Besuch nach Testende</td></tr>
           </tbody>
         </table>
       </div>

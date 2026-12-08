@@ -21,6 +21,14 @@
   }
   function meldung(text) { $("admin-meldung").textContent = text; }
 
+  // Handy: Zellen bekommen die Spaltenüberschrift als data-l (CSS zeigt sie dann als Beschriftung je Karte)
+  function beschrifte(tb) {
+    var kopf = Array.prototype.map.call(tb.parentNode.querySelectorAll("thead th"), function (th) { return th.querySelector(".unsichtbar") ? "" : th.textContent.trim(); });
+    Array.prototype.forEach.call(tb.rows, function (tr) {
+      Array.prototype.forEach.call(tr.cells, function (c, i) { if (kopf[i] && c.colSpan === 1 && (c.tagName === "TD" || kopf[i] === "Nr.")) c.setAttribute("data-l", kopf[i]); });
+    });
+  }
+
   // „5,90“ / „5.90“ / „5“ → 590; sonst null
   function zuCent(text) {
     var t = String(text).trim().replace(/\s/g, "").replace("€", "").replace(",", ".");
@@ -98,6 +106,7 @@
         var tb = $("produkt-zeilen");
         tb.textContent = "";
         r.data.forEach(function (p) { tb.appendChild(produktZeile(p)); });
+        beschrifte(tb);
       });
   }
 
@@ -144,6 +153,7 @@
         tb.textContent = "";
         if (!r.data.length) { var tr0 = document.createElement("tr"); var td0 = el("td", "Noch keine Bestellungen."); td0.colSpan = 7; tr0.appendChild(td0); tb.appendChild(tr0); return; }
         r.data.forEach(function (b) { tb.appendChild(bestellZeile(b)); });
+        beschrifte(tb);
       });
   }
 
@@ -164,6 +174,7 @@
           tr.appendChild(el("td", datum.format(new Date(k.created_at))));
           tb.appendChild(tr);
         });
+        beschrifte(tb);
       });
   }
 

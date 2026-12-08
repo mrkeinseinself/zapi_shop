@@ -243,10 +243,10 @@
 
   /* ---------- alle Zahlen als Tabellen (aufklappbar) ---------- */
   function tabelle(kopf, zeilen, titel) {
-    return h("div", { class: "tabelle-rahmen" }, [h("table", { class: "admin-tabelle" }, [
+    return h("div", { class: "tabelle-rahmen" }, [h("table", { class: "admin-tabelle karten" }, [
       h("caption", { class: "klein dia-caption", text: titel }),
       h("thead", null, [h("tr", null, kopf.map(function (s) { return h("th", { scope: "col", text: s }); }))]),
-      h("tbody", null, zeilen.map(function (z) { return h("tr", null, z.map(function (w, i) { return i ? h("td", { class: "zahl", text: w }) : h("th", { scope: "row", text: w }); })); }))
+      h("tbody", null, zeilen.map(function (z) { return h("tr", null, z.map(function (w, i) { return i ? h("td", { class: "zahl", "data-l": kopf[i], text: w }) : h("th", { scope: "row", text: w }); })); }))
     ])]);
   }
   function tabellen(d) {
