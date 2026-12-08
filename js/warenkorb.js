@@ -33,13 +33,11 @@
   // Statistik (nur nach Einwilligung, siehe js/statistik.js); ohne das Skript passiert nichts
   function zaehle(name, d) { if (window.ZapiStatistik) window.ZapiStatistik.melde(name, d); }
 
-  /* ---------- A/B-Test „Toppings im Warenkorb“ (Variante B, seit 08.12.2026; Arbeitspaket tracking/ab-test-topping.md) ----------
-     Nur wenn js/abtest.js für den Test TOPPING_TEST Variante B zugeteilt hat (also nur mit Haken „A/B-Tests“ im Banner).
-     Sonst (A, kein Haken, Widerruf, anderer Test) bleibt der Warenkorb wie bisher. Box und Party haben keine Toppings.
+  /* ---------- Toppings im Warenkorb (seit 08.12.2026 für alle; vorher A/B-Test topping-warenkorb-simulation, B übernommen, tracking/ab-test-topping.md) ----------
+     Box und Party haben keine Toppings.
      Das kleine Explosionsbild hat keine eigenen Klickziele (Medaillons wären unter 24 px, WCAG 2.5.8);
      „Zutaten groß ansehen“ öffnet es im Dialog mit Medaillons wie auf der Produktseite. */
-  var TOPPING_TEST = "topping-warenkorb";
-  var toppingB = false;
+  var toppingImWarenkorb = true;
   var tpOffen = {};   // welche Topping-Felder offen sind (je Produkt), damit Neuzeichnen sie nicht schließt
   var MEDAILLONS = {
     champignon: ["schnittlauch:Schnittlauch", "champignons:Champignons", "parmesan:Parmesan", "bergkaese:Bergkäse", "weizen:Baguette aus Weizen", "tomatensosse:Tomatensoße", "thymian:Thymian"],
@@ -92,7 +90,7 @@
   }
   function toppingFeld(pos, p) {
     var liste = toppings(p.id);
-    if (!toppingB || !liste.length) return null;
+    if (!toppingImWarenkorb || !liste.length) return null;
     var key = D.schluessel(pos), name = p.name;
     var chips = h("div", { class: "chips" }, liste.map(function (o) {
       return h("label", { class: "chip" }, [
@@ -751,15 +749,6 @@
       var wieder = kasse.querySelector('input.tp-wahl[data-key="' + CSS.escape(neu) + '"][value="' + CSS.escape(c.value) + '"]');
       if (wieder) wieder.focus();
     });
-  }
-  function pruefeTopping(a) {
-    var b = !!(a && a.test === TOPPING_TEST && a.variante === "B");
-    if (b !== toppingB) { toppingB = b; zeigeWarenkorb(); }
-  }
-  if (window.ZapiAbtest) {
-    window.ZapiAbtest.bereit().then(pruefeTopping);
-    document.addEventListener("zapi:abtest", function () { window.ZapiAbtest.bereit().then(pruefeTopping); });
-    document.addEventListener("zapi:einwilligung", function (e) { if (!(e.detail && e.detail.abtest)) pruefeTopping(null); });
   }
   aktualisiere();
   if (inhalt) {
