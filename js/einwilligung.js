@@ -5,7 +5,7 @@
      „Auswahl speichern“ übernimmt die Haken; ohne Haken ist das dasselbe wie „Alle ablehnen“.
    - Vor der Entscheidung wird nichts gesendet und nichts gespeichert (Ausnahme: Warenkorb nach Hineinlegen, Anmeldung).
    - Gespeichert wird nur die Entscheidung selbst, ohne Kennung: localStorage „zapi-einwilligung“
-     = {"statistik": true|false, "abtest": true|false, "version": "2026-12-07", "zeit": "…"}. Neue Bannerversion → neu fragen.
+     = {"statistik": true|false, "abtest": true|false, "version": "2026-12-10", "zeit": "…"}. Neue Bannerversion → neu fragen.
    - Escape blendet das Banner nur für diese Seite aus: keine Entscheidung, es wird nichts gezählt.
    - Widerruf: „Datenschutz-Einstellungen“ im Fuß jeder Seite öffnet dasselbe Banner mit dem aktuellen Stand.
    - Text wird nur per textContent gesetzt. Bannertext ändern = neue VERSION + Eintrag in tracking/bannertexte.md.
@@ -15,7 +15,7 @@
   "use strict";
 
   var SCHLUESSEL = "zapi-einwilligung";
-  var VERSION = "2026-12-07";   // 07.12.2026: A/B-Test mit eigenem Schalter (alle werden neu gefragt)
+  var VERSION = "2026-12-10";   // 10.12.2026: Statistik-Text nennt die Seite beim Chat (alle werden neu gefragt); vorher 2026-12-07 A/B-Schalter
   var eigenesSkript = document.currentScript && document.currentScript.getAttribute("src");
   var basis = eigenesSkript ? eigenesSkript.replace(/js\/einwilligung\.js(\?.*)?$/, "") : "";
   var datum = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
@@ -78,7 +78,7 @@
             h("label", { for: "einwilligung-statistik", text: "Statistik" }),
             h("p", { id: "einwilligung-statistik-text", text: "Wir zählen, welche Seiten und Zapis angeschaut, in den Warenkorb gelegt und bestellt werden. " +
               "Dafür bekommt dein Besuch eine Zufallsnummer, die nur in diesem Tab liegt. Wir speichern nur den Seitenpfad, das Produkt, Menge und Betrag – " +
-              "nie Name, E-Mail, Konto oder IP-Adresse." })
+              "nie Name, E-Mail, Konto oder IP-Adresse. Nutzt du den Chat, speichern wir auch, auf welcher Seite du ihn genutzt hast." })
           ]),
           h("div", { class: "einwilligung-zweck" }, [
             hakenAb,

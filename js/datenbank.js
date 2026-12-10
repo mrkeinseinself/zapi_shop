@@ -61,7 +61,7 @@
 
   /* ---------- Werte in die Seite setzen ---------- */
   function setzeKarte(p, karte) {
-    var name = karte.querySelector("h3 a, h3");
+    var name = karte.querySelector("h3 a") || karte.querySelector("h3"); // erst der Link, sonst ginge er beim Umbenennen verloren
     var preis = karte.querySelector(".preis");
     if (name) name.textContent = p.name;
     if (preis) preis.textContent = betrag(p.price_cents);
@@ -102,7 +102,11 @@
     var seite = document.querySelector("[data-produktseite]");
     if (seite) {
       var p = nachId[seite.getAttribute("data-produktseite")];
-      if (p) setzeProduktseite(p); else { nichtErhaeltlich(seite); hinweis("Dieses Produkt gibt es gerade nicht. Schau dir unsere anderen Zapis an!"); }
+      if (p) setzeProduktseite(p);
+      else if (seite.getAttribute("data-produktseite")) {
+        nichtErhaeltlich(seite);
+        if (!document.querySelector(".db-hinweis")) hinweis("Dieses Produkt gibt es gerade nicht. Schau dir unsere anderen Zapis an!");
+      }
     }
   }
 
@@ -112,13 +116,46 @@
   }
   function lade() {
     if (!db) return Promise.reject(new Error("supabase-js fehlt"));
+    // Produkte seit 10.12.2026 aus produkt_katalog() (mit Zutaten, Allergenen, Extras, Set-Inhalt);
+    // Admin bekommt dort auch Entwürfe (Vorschau), der Shop nimmt nur aktive.
     return mitFrist(Promise.all([
-      db.from("products").select("id, name, description, fulfillment_type, price_cents, net_weight_g, bundle_size, bundle_selectable, active").eq("active", true),
+      db.rpc("produkt_katalog"),
       db.from("options").select("id, option_group, name, price_cents, active").eq("active", true),
       db.from("machines").select("id, location_name, spot, status, oven_slots, bake_minutes")
     ]), 8000).then(function (r) {
       r.forEach(function (x) { if (x.error) throw x.error; });
-      return { products: r[0].data, options: r[1].data, machines: r[2].data };
+      var katalog = r[0].data || [];
+      return { katalog: katalog, products: katalog.filter(function (p) { return p.active; }), options: r[1].data, machines: r[2].data };
+    });
+  }
+
+  /* ---------- Vorlage produkt.html?id=… und neue Karten der Startseite ---------- */
+  var vorlage = document.querySelector("[data-produkt-vorlage]");
+  function gewuenschteId() {
+    var id = new URLSearchParams(location.search).get("id") || "";
+    return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) && id.length <= 40 ? id : "";
+  }
+  function baueVorlage(k) {
+    if (!vorlage || !window.ZapiProduktseite) return;
+    var id = gewuenschteId();
+    var p = k.katalog.find(function (x) { return x.id === id; });
+    if (!p) { vorlage.querySelector(".vorlage-laedt").textContent = "Dieses Produkt gibt es nicht. Schau dir unsere anderen Zapis an!"; return; }
+    vorlage.setAttribute("data-produktseite", p.id);
+    window.ZapiProduktseite.baue(p, vorlage.querySelector(".vorlage-ziel"));
+    var anker = location.hash && document.getElementById(location.hash.slice(1));
+    if (anker) anker.scrollIntoView();
+    if (!p.active) {
+      // Nur der Admin sieht Entwürfe (Zugriffsregel in der Datenbank): Vorschau mit Prüfliste
+      var fehlt = p.fehlt || [];
+      hinweis("Vorschau: " + (p.released_at ? "nicht im Shop." : "Entwurf, noch nicht im Shop.") +
+        (fehlt.length ? " Fehlt noch: " + fehlt.join(", ") + "." : " Alles vollständig, bereit zur Freigabe."));
+    }
+  }
+  function neueKarten(k) {
+    var raster = document.querySelector("#produkte .raster");
+    if (!raster || !window.ZapiProduktseite) return;
+    k.products.forEach(function (p) {
+      if (!raster.querySelector('[data-produkt="' + p.id + '"]')) raster.appendChild(window.ZapiProduktseite.karte(p));
     });
   }
 
@@ -126,11 +163,15 @@
     sperre(true);
     lade().then(function (k) {
       D.katalogUebernehmen(k);
+      window.ZapiKatalog = k.katalog;
+      baueVorlage(k);
+      neueKarten(k);
       sperre(false);
       anzeigen(k.products);   // sperrt den Knopf einer inaktiven Produktseite wieder
       document.dispatchEvent(new CustomEvent("zapi:katalog"));
     }).catch(function () {
       sperre(true);
+      if (vorlage) vorlage.querySelector(".vorlage-laedt").textContent = "Die Produktdaten laden gerade nicht.";
       hinweis("Unsere Produktdaten laden gerade nicht. Bitte versuch es gleich noch einmal. Bis dahin ist „In den Warenkorb“ gesperrt.");
     });
   }

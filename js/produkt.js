@@ -2,13 +2,10 @@
    Maus: Mouseover öffnet, Verlassen schließt sofort.
    Tastatur: Fokus auf das Medaillon öffnet, Escape oder Weitertabben schließt.
    Touch: Antippen öffnet (mit ✕), Antippen daneben oder ✕ schließt.
-   Ohne JavaScript bleiben Medaillons und Fenster aus; alle Infos stehen als Text in der Zutatenliste. */
+   Ohne JavaScript bleiben Medaillons und Fenster aus; alle Infos stehen als Text in der Zutatenliste.
+   Seit 10.12.2026 baut js/produktseite.js die Seite aus der Datenbank und ruft danach window.ZapiZutatenFenster() auf. */
 (function () {
   "use strict";
-
-  var buehne = document.querySelector(".produkt-raster");
-  if (!buehne) return;
-  document.documentElement.classList.add("js-zutaten"); // CSS zeigt Medaillon-Schaltflächen erst mit dieser Klasse
 
   var offen = null;         // gerade gewähltes Medaillon
   var zeiger = "maus";      // zuletzt benutztes Zeigegerät: "maus" oder "touch"
@@ -46,7 +43,13 @@
     zeiger = e.pointerType === "mouse" ? "maus" : "touch";
   }, true);
 
+  function binde() {
+  var buehne = document.querySelector(".produkt-raster");
+  if (!buehne) return;
+  document.documentElement.classList.add("js-zutaten"); // CSS zeigt Medaillon-Schaltflächen erst mit dieser Klasse
   Array.prototype.forEach.call(buehne.querySelectorAll(".medaillon"), function (knopf) {
+    if (knopf.dataset.gebunden) return;
+    knopf.dataset.gebunden = "1";
     knopf.addEventListener("mouseenter", function () {
       if (zeiger === "maus") oeffne(knopf, false);
     });
@@ -73,6 +76,9 @@
       if (k) k.focus({ preventScroll: true });
     });
   });
+  }
+  window.ZapiZutatenFenster = binde;
+  binde();
 
   // Escape schließt, Fokus bleibt auf dem Medaillon
   document.addEventListener("keydown", function (e) {

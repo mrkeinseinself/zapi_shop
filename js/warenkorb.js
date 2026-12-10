@@ -43,7 +43,7 @@
     champignon: ["schnittlauch:Schnittlauch", "champignons:Champignons", "parmesan:Parmesan", "bergkaese:Bergkäse", "weizen:Baguette aus Weizen", "tomatensosse:Tomatensoße", "thymian:Thymian"],
     salami: ["schnittlauch:Schnittlauch", "salami:Salami vom Weiderind", "parmesan:Parmesan", "bergkaese:Bergkäse", "weizen:Baguette aus Weizen", "tomatensosse:Tomatensoße", "thymian:Thymian"]
   };
-  var LAGE = [[42.2, 3.1], [73.9, 14.7], [81.8, 40.7], [59.8, 61.7], [24.6, 61.7], [2.7, 40.7], [10.5, 14.7]]; // wie produkte/*.html
+  var LAGE = [[42.2, 3.1], [73.9, 14.7], [81.8, 40.7], [59.8, 61.7], [24.6, 61.7], [2.7, 40.7], [10.5, 14.7]]; // wie js/produktseite.js (LAGE)
   function toppings(id) { return D.optionenFuer(id).filter(function (o) { return o.gruppe === "topping"; }); }
   function explosion(id, mitKnoepfen, waehle) {
     var f = h("div", { class: "flaeche" }, [
@@ -76,7 +76,7 @@
       tpDialog.addEventListener("click", function (e) { if (e.target === tpDialog) tpDialog.close(); });
       tpDialog.addEventListener("close", function () { if (tpVon && document.contains(tpVon)) tpVon.focus(); });
     }
-    if (typeof tpDialog.showModal !== "function") { location.href = "produkte/" + p.id + ".html"; return; } // sehr alte Browser: Produktseite
+    if (typeof tpDialog.showModal !== "function") { location.href = "produkt.html?id=" + encodeURIComponent(p.id); return; } // sehr alte Browser: Produktseite
     tpVon = knopf;
     var info = tpDialog.querySelector(".tp-dialog-info");
     tpDialog.querySelector("h2").textContent = p.name + ": Was steckt drin?";
@@ -240,16 +240,20 @@
     var ziel = wahl.querySelector(".wahl-preis"), pos = auswahl(wahl.dataset.wahlFuer);
     if (ziel && pos) ziel.textContent = pos.optionen.length ? "Mit deinen Extras: " + euro(D.stueckpreis(pos)) : "";
   }
-  document.querySelectorAll("[data-wahl-fuer]").forEach(function (wahl) {
+  function baueWahl(wahl) {
     var p = D.produkt(wahl.dataset.wahlFuer);
     if (!p) return;
+    wahl.dataset.gebaut = "1";
     if (p.setWaehlbar) baueSorten(wahl); else baueExtras(wahl);
     wahl.addEventListener("change", function () { zeigeWahlPreis(wahl); });
     zeigeWahlPreis(wahl);
-  });
-  // Katalog aus der Datenbank da: Extras mit den echten Preisen neu bauen, Häkchen bleiben erhalten
+  }
+  document.querySelectorAll("[data-wahl-fuer]").forEach(baueWahl);
+  // Katalog aus der Datenbank da: Extras mit den echten Preisen neu bauen, Häkchen bleiben erhalten.
+  // Die Vorlage produkt.html entsteht erst jetzt: deren Auswahl wird hier zum ersten Mal gebaut.
   document.addEventListener("zapi:katalog", function () {
     document.querySelectorAll("[data-wahl-fuer]").forEach(function (wahl) {
+      if (!wahl.dataset.gebaut) { baueWahl(wahl); return; }
       var p = D.produkt(wahl.dataset.wahlFuer);
       if (!p || p.setWaehlbar) return;
       var an = {}, offen = !!wahl.querySelector("details[open]");
@@ -300,7 +304,7 @@
     var p = D.produkt(pos.id), name = p.name, b = D.beschreibung(pos), stueck = D.stueckpreis(pos);
     return h("li", { class: "wk-zeile", "data-key": D.schluessel(pos) }, [
       h("img", { src: "bilder/zapi-" + p.id + ".webp", alt: "", width: "64", height: "64", loading: "lazy" }),
-      h("p", { class: "a-name" }, [h("a", { href: "produkte/" + p.id + ".html", text: name })]),
+      h("p", { class: "a-name" }, [h("a", { href: "produkt.html?id=" + encodeURIComponent(p.id), text: name })]),
       h("p", { class: "a-mehr" }, (b ? [h("span", { class: "wk-details", text: b }), " · "] : []).concat([
         euro(stueck) + " je Stück ",
         h("button", { type: "button", class: "entfernen", "data-aktion": "entfernen", "aria-label": name + " entfernen", text: "Entfernen" })
@@ -523,7 +527,8 @@
       zaehle("purchase", {
         items_count: (b.items || []).reduce(function (s, i) { return s + (i.quantity || 0); }, 0),
         quantity: mitTopping > 0 && b.fulfillment_type === "pickup" ? Math.min(99, mitTopping) : undefined,
-        fulfillment: b.fulfillment_type
+        fulfillment: b.fulfillment_type,
+        beleg: b.kaufbeleg || undefined   // Kaufbeleg aus place_order (seit 10.12.2026), ohne Bezug zur Bestellung
       });
     });
   }

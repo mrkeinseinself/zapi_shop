@@ -599,7 +599,7 @@ legend { font-weight: 900; padding: 0; }
 .wahl-zeile input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--rot); flex: none; }
 
 /* Produktseite: Extras wählen (aufklappbar, damit Preis und Button ohne Scrollen sichtbar bleiben) */
-.extras-wahl, [data-wahl-fuer="party"] { margin: 0 0 1rem; }
+.extras-wahl, [data-wahl-fuer] { margin: 0 0 1rem; }
 .extras-details { border: 3px solid var(--schwarz); border-radius: 1rem; background: var(--creme); }
 .extras-details summary { cursor: pointer; padding: 0.5rem 1rem; min-height: 2.75rem; font-weight: 900; color: var(--rot); }
 .extras-details summary .klein { color: var(--schwarz); font-weight: 400; margin-left: 0.25rem; }
@@ -1063,3 +1063,124 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; }
 
 /* Große Schrift (bis 200 %) und schmale Geräte: lange Wörter umbrechen statt hinausragen (Ansichtsprüfung 08.12.2026) */
 h1, h2, h3, .karte, .artikel, .db-zeile-name { overflow-wrap: break-word; hyphens: auto; }
+
+/* ===== Chatfenster „Frag Zapi!“ (Tag 53, js/chat-widget.js) ===== */
+.chat-knopf { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; } /* unter dem Einwilligungsbanner (25); ist es offen, blendet JS den Knopf aus */
+.chat-knopf[hidden], .chat-fenster[hidden] { display: none; }
+.hat-chat .fuss { padding-bottom: 5.5rem; } /* Platz, damit der Knopf keine Fußbereich-Links verdeckt */
+.chat-fenster {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 22;
+  width: min(32rem, calc(100vw - 2rem)); max-height: min(52rem, calc(100vh - 2rem)); max-height: min(52rem, calc(100dvh - 2rem)); /* groß genug für KI-Hinweis, Begrüßung und Schnellfragen ohne Scrollen (Wunsch Projektinhaber 09.12.) */
+  padding: 0; /* hebt den Abstand für <section> auf */
+  display: flex; flex-direction: column;
+  background: var(--creme); color: var(--schwarz);
+  border: 3px solid var(--schwarz); border-radius: 1rem; box-shadow: 0 6px 0 rgba(34,34,34,.25);
+  overflow: hidden;
+}
+.chat-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; background: var(--rot); color: var(--creme); padding: 0.5rem 0.75rem 0.5rem 1rem; }
+.chat-kopf h2 { color: var(--creme); font-size: 1.5rem; margin: 0; line-height: 1.5; }
+.chat-untertitel { margin: 0; font-size: 0.875rem; font-weight: 700; }
+.chat-zu { flex: none; min-width: 2.75rem; min-height: 2.75rem; background: none; border: 2px solid var(--creme); border-radius: 999px; color: var(--creme); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.chat-zu:focus-visible { outline: 3px solid var(--creme); outline-offset: 2px; }
+.chat-log { flex: 1 1 auto; min-height: 6rem; overflow-y: auto; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.chat-log:focus-visible { outline: 3px solid var(--schwarz); outline-offset: -3px; }
+.chat-hinweis { margin: 0; font-size: 0.875rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: #fff; max-width: none; }
+.chat-hinweis a { color: var(--schwarz); font-weight: 700; }
+.chat-nachricht { margin: 0; padding: 0.5rem 0.75rem; border-radius: 0.75rem; max-width: 90%; white-space: pre-line; }
+.chat-zapi { align-self: flex-start; background: #fff; border-left: 5px solid var(--rot); }
+.chat-kunde { align-self: flex-end; background: var(--schwarz); color: var(--creme); }
+.chat-schnell { display: flex; flex-wrap: wrap; gap: 0.5rem; } /* steht im Verlauf und scrollt mit */
+.chat-schnell-knopf { font: inherit; font-size: 0.875rem; font-weight: 700; min-height: 2.75rem; padding: 0.25rem 0.75rem; background: var(--gelb); color: var(--schwarz); border: 2px solid var(--schwarz); border-radius: 999px; cursor: pointer; text-align: left; }
+.chat-schnell-knopf:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 2px; }
+.chat-status { margin: 0; padding: 0 1rem; font-size: 0.875rem; font-style: italic; }
+.chat-status:empty { display: none; }
+.chat-form { border-top: 3px solid var(--schwarz); padding: 0.5rem 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.chat-form label { font-weight: 700; font-size: 0.875rem; }
+.chat-form textarea { font: inherit; width: 100%; resize: vertical; min-height: 2.75rem; max-height: 10rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.5rem; background: #fff; color: var(--schwarz); }
+.chat-form textarea:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 2px; }
+.chat-form-zeile { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.chat-zaehler { font-size: 0.875rem; }
+.chat-zaehler-voll { color: var(--rot); font-weight: 700; }
+.chat-senden { padding: 0.5rem 1.25rem; }
+.chat-senden:disabled { opacity: 0.6; cursor: wait; transform: none; }
+/* Handy und starke Vergrößerung: Fenster füllt den Bildschirm */
+@media (max-width: 34rem), (max-height: 30rem) {
+  .chat-fenster { inset: 0; width: auto; max-height: none; border-radius: 0; border-width: 0; }
+  .chat-log { min-height: 3rem; } /* bei wenig Höhe scrollt nur der Verlauf, Kopf und Eingabe bleiben stehen */
+  .chat-knopf { right: 0.75rem; bottom: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .chat-knopf:hover { transform: none; } }
+/* Verwaltung, Reiter „Chatbot“ (js/admin-chat.js) */
+.chat-admin-schalter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 0.5rem 0 1.25rem; padding: 0.75rem 1rem; background: #FFFFFF; border: 2px solid var(--schwarz); border-radius: 0.75rem; }
+.chat-admin-zustand { margin: 0; font-weight: 700; flex: 1 1 16rem; }
+.chat-quelle { margin: -0.25rem 0 0; align-self: flex-start; max-width: 90%; font-size: 0.875rem; } /* Link zur Produktseite unter Antworten mit Preisen */
+.chat-quelle a { color: var(--schwarz); font-weight: 700; }
+.rechtstext .hinweis-widerspruch { border-left: 5px solid var(--rot); padding: 0.5rem 0 0.5rem 0.75rem; background: #FFFFFF; } /* Art. 21 Abs. 4 DSGVO: Widerspruchsrecht hervorgehoben */
+/* Kontaktformular im Chat (Kurs Tag 54): nur Anliegen und freiwillige E-Mail */
+.chat-kontakt { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem; border: 2px solid var(--schwarz); border-radius: 0.75rem; background: #FFFFFF; }
+.chat-kontakt h3 { margin: 0; font-size: 1rem; color: var(--rot); }
+.chat-kontakt-hinweis { margin: 0 0 0.25rem; font-size: 0.875rem; }
+.chat-kontakt-hinweis a { color: var(--schwarz); font-weight: 700; }
+.chat-kontakt label { font-weight: 700; font-size: 0.875rem; }
+.chat-kontakt textarea, .chat-kontakt input { font: inherit; width: 100%; min-height: 2.75rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.5rem; background: #FFFFFF; color: var(--schwarz); }
+.chat-kontakt textarea { resize: vertical; max-height: 10rem; }
+.chat-kontakt textarea:focus-visible, .chat-kontakt input:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 2px; }
+.chat-kontakt [aria-invalid="true"] { border-color: var(--rot); border-width: 3px; }
+.chat-kontakt .button { align-self: flex-start; margin-top: 0.25rem; }
+.chat-kontakt-meldung { margin: 0; font-size: 0.875rem; font-weight: 700; }
+.chat-kontakt-meldung:empty { display: none; }
+.chat-kontakt-danke { margin: 0; font-weight: 700; }
+/* Kontaktanfragen im Admin (Tag 54) */
+.chat-admin-anfragen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.chat-admin-anfrage { border: 2px solid var(--schwarz); border-radius: 0.75rem; padding: 0.75rem; background: #FFFFFF; display: flex; flex-direction: column; gap: 0.25rem; }
+.chat-admin-anfrage p { margin: 0; }
+.chat-admin-anliegen { white-space: pre-line; overflow-wrap: anywhere; }
+.chat-admin-anfrage label { font-weight: 700; font-size: 0.875rem; margin-top: 0.5rem; }
+.chat-admin-anfrage textarea { font: inherit; width: 100%; min-height: 5rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.5rem; resize: vertical; }
+.chat-admin-anfrage textarea[data-ai-generated="true"] { border-style: dashed; } /* KI-Entwurf sichtbar markiert, bis bearbeitet */
+.chat-admin-anfrage textarea:focus-visible { outline: 3px solid var(--schwarz); outline-offset: 2px; }
+.chat-admin-anfrage-knoepfe { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Produktpflege (10.12.2026): Admin-Reiter „Produkte“ und Abschnitt „Zutaten & Allergene“ der Produktseite */
+.pp-liste { margin: 0 0 1rem; padding-left: 1.5rem; }
+.pp-liste li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; }
+.pp-liste li > span { flex: 1 1 10rem; }
+.klein-knopf { min-height: 2.75rem; padding: 0.25rem 0.75rem; font-size: 0.875rem; }
+.pp-haken { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.25rem 1rem; }
+.feld-titel { font-weight: 700; }
+.feld .wahl-zeile input { width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; } /* Auswahlknöpfe in .feld nicht auf volle Breite ziehen */
+#pp-maske fieldset, #pz-maske fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; min-width: 0; }
+#pp-maske legend, #pz-maske legend { font-weight: 900; color: var(--rot); padding: 0; margin-bottom: 0.5rem; }
+#pp-maske textarea, #pz-maske textarea { font: inherit; padding: 0.5rem; border: 2px solid var(--schwarz); border-radius: 0.5rem; width: 100%; box-sizing: border-box; }
+#pp-maske-bereich, .pp-zutaten-pflege { margin: 0 0 2.5rem; }
+.zutaten-allergene { padding: 0.75rem 0 0.25rem; }
+.zutaten-allergene h2 { font-size: 1.5rem; line-height: 1.5; color: var(--rot); margin: 0 0 0.5rem; }
+.vorlage-laedt { margin: 2rem 0; }
+
+/* Bestellhistorie kompakt (10.12.2026, Wunsch Markus): eine Zeile je Bestellung, Handy 2–3 Zeilen */
+.bestell-kompakt { min-width: 0; width: 100%; }
+.bestell-kompakt th, .bestell-kompakt td { padding: 0.25rem 0.5rem; }
+.bestell-kompakt tbody th, .bestell-kompakt td:nth-child(2), .bestell-kompakt td.zahl { white-space: nowrap; }
+.bestell-status { display: flex; align-items: center; gap: 0.5rem; }
+.bestell-status .button { white-space: nowrap; flex: none; } .bestell-status select { flex: none; }
+.bestell-mehr { margin-left: 0.25rem; }
+.bestell-kompakt .button { padding: 0.25rem 0.75rem; min-height: 2.75rem; }
+.bestell-inhalt details { display: inline; }
+.bestell-inhalt summary { cursor: pointer; list-style: none; }
+.bestell-inhalt summary::-webkit-details-marker { display: none; }
+.bestell-mehr { text-decoration: underline; font-size: 0.875rem; }
+.bestell-inhalt details[open] .bestell-kurz, .bestell-inhalt details[open] .bestell-mehr { display: none; }
+.bestell-inhalt details:not([open]) .bestell-voll { display: none; }
+.pp-aktionen { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+#pp-zeilen input[type="text"] { width: 6rem; }
+@media (max-width: 50em) {
+  .bestell-kompakt thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bestell-kompakt, .bestell-kompakt tbody { display: block; }
+  .bestell-kompakt tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "nr wann summe" "ort ort ort" "inhalt inhalt inhalt" "status status status"; gap: 0 0.5rem; padding: 0.5rem 0; border-bottom: 2px solid var(--schwarz); }
+  .bestell-kompakt tr:last-child { border-bottom: 0; }
+  .bestell-kompakt th, .bestell-kompakt td { border: 0; padding: 0 0.5rem; }
+  .bestell-kompakt tbody th { grid-area: nr; } .bestell-kompakt td:nth-child(2) { grid-area: wann; }
+  .bestell-kompakt td.zahl { grid-area: summe; font-weight: 700; justify-self: end; } .bestell-kompakt td.bestell-ort { grid-area: ort; }
+  .bestell-kompakt td.bestell-inhalt { grid-area: inhalt; } .bestell-kompakt td.bestell-status { grid-area: status; padding-top: 0.25rem; }
+  .bestell-kompakt td[colspan] { grid-column: 1 / -1; }
+}

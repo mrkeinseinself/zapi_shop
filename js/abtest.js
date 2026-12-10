@@ -1,7 +1,8 @@
 /* Zapi! – A/B-Test im Browser (seit 07.12.2026, Tag 51). Konzept: tracking/ab-test-konzept.md, Regeln: regeln/tracking.md.
    - Nur mit Haken „A/B-Tests“ im Banner (js/einwilligung.js, eigener Schalter, nur zusammen mit Statistik).
      Vorher, ohne Haken und nach Widerruf: immer Variante A, nichts gespeichert.
-   - Die DATENBANK würfelt (Funktion ab_assign) und gibt eine zufällige Testnummer zurück. Der Browser merkt sich
+   - Die DATENBANK würfelt (Funktion ab_assign) und gibt eine zufällige Testnummer zurück. Seit 10.12.2026 nur mit einer
+     Statistik-Sitzung aus der Datenbank (window.ZapiStatistik.sitzung), je Sitzung höchstens eine Zuteilung. Der Browser merkt sich
      Testnummer und Variante in localStorage „zapi-abtest“ = {"test","token","variante","bis"}, längstens bis Testende.
    - Gezählt wird nach der Testnummer (track_event schlägt die Variante selbst nach). Wer „variante“ im Speicher ändert,
      ändert nur die eigene Ansicht, nicht die Zählung.
@@ -48,9 +49,12 @@
     if (aktuell) return Promise.resolve(aktuell);
     var a = lies();
     if (a) { aktuell = a; zeige(a.variante); return Promise.resolve(a); }
-    if (!window.ZapiDb) return Promise.resolve(null);
+    if (!window.ZapiDb || !window.ZapiStatistik || !window.ZapiStatistik.sitzung) return Promise.resolve(null);
     if (!laufend) {
-      laufend = window.ZapiDb.rpc("ab_assign", { p_test_id: TEST }).then(function (r) {
+      laufend = window.ZapiStatistik.sitzung().then(function (sitzung) {
+        if (!sitzung) return { data: null };
+        return window.ZapiDb.rpc("ab_assign", { p_test_id: TEST, p_sitzung: sitzung });
+      }).then(function (r) {
         var d = r && r.data;
         // null = kein laufender Test, Admin oder Bremse: Seite bleibt A, nichts gespeichert
         if (!d || !erlaubt() || (d.variant !== "A" && d.variant !== "B") || d.test !== TEST) { laufend = null; return null; }

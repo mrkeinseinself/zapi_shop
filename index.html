@@ -15,11 +15,13 @@
 <script src="js/vendor/supabase.js" defer></script>
 <script src="js/supabase-config.js" defer></script>
 <script src="js/shop-daten.js" defer></script>
+<script src="js/produktseite.js" defer></script>
 <script src="js/datenbank.js" defer></script>
 <script src="js/einwilligung.js" defer></script>
 <script src="js/abtest.js" defer></script>
 <script src="js/statistik.js" defer></script>
 <script src="js/warenkorb.js" defer></script>
+<script src="js/chat-widget.js" defer></script>
 </head>
 <body>
 
@@ -74,49 +76,49 @@
         <li class="karte" data-produkt="champignon">
           <div class="bild">
             <span class="badge">Bestseller</span>
-            <a class="bild-link" href="produkte/champignon.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-champignon.webp" alt="Zapi! Champignon: überbackenes Baguette mit Champignons, goldbraun geschmolzenem Käse und Kräutern" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt.html?id=champignon" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-champignon.webp" alt="Zapi! Champignon: überbackenes Baguette mit Champignons, goldbraun geschmolzenem Käse und Kräutern" width="1200" height="900" loading="lazy"></a>
           </div>
-          <h3><a href="produkte/champignon.html">Zapi! Champignon</a></h3>
+          <h3><a href="produkt.html?id=champignon">Zapi! Champignon</a></h3>
           <p>Mit Tomatensoße, Bergkäse und Parmesan. Saftig, würzig, knusprig.</p>
           <p class="preis">5,90 €</p>
           <p class="hinweis" data-ab-test="versandhinweis-probelauf" data-ab-b="Abholung am Automaten, inkl. MwSt. · keine Versandkosten">Abholung am Automaten, inkl. MwSt.</p>
-          <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
+          <a class="info" href="produkt.html?id=champignon#zutaten-allergene">Zutaten &amp; Allergene</a>
           <a class="button in-warenkorb" href="#bestaetigung" data-id="champignon" aria-label="Zapi! Champignon in den Warenkorb">In den Warenkorb</a>
         </li>
         <li class="karte" data-produkt="salami">
           <div class="bild">
-            <a class="bild-link" href="produkte/salami.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-salami.webp" alt="Zapi! Salami: überbackenes Baguette, dicht belegt mit Salamischeiben, geschmolzenem Käse und Thymian" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt.html?id=salami" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-salami.webp" alt="Zapi! Salami: überbackenes Baguette, dicht belegt mit Salamischeiben, geschmolzenem Käse und Thymian" width="1200" height="900" loading="lazy"></a>
           </div>
-          <h3><a href="produkte/salami.html">Zapi! Salami</a></h3>
+          <h3><a href="produkt.html?id=salami">Zapi! Salami</a></h3>
           <p>Mit Tomatensoße, Bergkäse und Parmesan. Kräftig und richtig heiß.</p>
           <p class="preis">6,40 €</p>
           <p class="hinweis" data-ab-test="versandhinweis-probelauf" data-ab-b="Abholung am Automaten, inkl. MwSt. · keine Versandkosten">Abholung am Automaten, inkl. MwSt.</p>
-          <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
+          <a class="info" href="produkt.html?id=salami#zutaten-allergene">Zutaten &amp; Allergene</a>
           <a class="button in-warenkorb" href="#bestaetigung" data-id="salami" aria-label="Zapi! Salami in den Warenkorb">In den Warenkorb</a>
         </li>
         <li class="karte" data-produkt="box">
           <div class="bild">
             <span class="badge">4 Stück · tiefgekühlt</span>
-            <a class="bild-link" href="produkte/box.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-box.webp" alt="Fotomontage: geöffneter Karton von oben mit 4 Zapis, 2 Champignon und 2 Salami, rotes Band in der Ecke mit Schneeflocken und der Aufschrift 4 Stück, gekühlt" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt.html?id=box" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-box.webp" alt="Fotomontage: geöffneter Karton von oben mit 4 Zapis, 2 Champignon und 2 Salami, rotes Band in der Ecke mit Schneeflocken und der Aufschrift 4 Stück, gekühlt" width="1200" height="900" loading="lazy"></a>
           </div>
-          <h3><a href="produkte/box.html">Zapi! Box</a></h3>
+          <h3><a href="produkt.html?id=box">Zapi! Box</a></h3>
           <p>4 Stück tiefgekühlt. Zu Hause aufbacken, fertig.</p>
           <p class="preis">17,90 €</p>
           <p class="hinweis">inkl. MwSt., zzgl. Versand</p>
-          <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
+          <a class="info" href="produkt.html?id=box#zutaten-allergene">Zutaten &amp; Allergene</a>
           <a class="button in-warenkorb" href="#bestaetigung" data-id="box" aria-label="Zapi! Box in den Warenkorb">In den Warenkorb</a>
         </li>
         <li class="karte" data-produkt="party">
           <div class="bild">
             <span class="badge">Neu</span>
-            <a class="bild-link" href="produkte/party.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-party.webp" alt="Fotomontage: 10 Zapis, abwechselnd Champignon und Salami, auf einem Holzbrett, dazu ein roter Aufkleber mit der Zahl 10" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt.html?id=party" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-party.webp" alt="Fotomontage: 10 Zapis, abwechselnd Champignon und Salami, auf einem Holzbrett, dazu ein roter Aufkleber mit der Zahl 10" width="1200" height="900" loading="lazy"></a>
           </div>
-          <h3><a href="produkte/party.html">Zapi! Party</a></h3>
+          <h3><a href="produkt.html?id=party">Zapi! Party</a></h3>
           <p>10 Stück nach Wahl. Für die ganze Bande.</p>
           <p class="preis">39,90 €</p>
           <p class="hinweis">inkl. MwSt., zzgl. Versand</p>
-          <a class="info" href="#allergene-info">Zutaten &amp; Allergene</a>
-          <a class="button" href="produkte/party.html" aria-label="Zapi! Party zusammenstellen">Zusammenstellen</a>
+          <a class="info" href="produkt.html?id=party#zutaten-allergene">Zutaten &amp; Allergene</a>
+          <a class="button" href="produkt.html?id=party" aria-label="Zapi! Party zusammenstellen">Zusammenstellen</a>
         </li>
       </ul>
 
@@ -220,14 +222,6 @@
     <h2 id="best-titel">Lecker, gute Wahl!</h2>
     <p>Demo: Dein Zapi! ist vorgemerkt. Es gibt keine echte Bestellung und keine Zahlung.</p>
     <a class="button" href="#produkte">Weiter stöbern</a>
-  </div>
-</div>
-
-<div id="allergene-info" class="meldung" role="dialog" aria-labelledby="all-titel">
-  <div class="box">
-    <h2 id="all-titel">Zutaten &amp; Allergene</h2>
-    <p>Platzhalter: Zutaten, Allergene, Menge und Aufbewahrung folgen.</p>
-    <a class="button" href="#produkte">Schließen</a>
   </div>
 </div>
 

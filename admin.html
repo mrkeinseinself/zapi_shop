@@ -24,6 +24,8 @@
 <script src="js/diagramm.js" defer></script>
 <script src="js/admin-statistik.js" defer></script>
 <script src="js/admin-abtest.js" defer></script>
+<script src="js/admin-chat.js" defer></script>
+<script src="js/admin-produkte.js" defer></script>
 </head>
 <body>
 <a class="springen" href="#inhalt">Zum Inhalt springen</a>
@@ -67,9 +69,11 @@
       <p class="konto-meldung" id="admin-meldung" role="status"></p>
 
       <div class="reiter" role="tablist" aria-label="Bereiche der Verwaltung">
-        <button type="button" class="reiter-knopf" role="tab" id="tab-verwaltung" aria-controls="panel-verwaltung" aria-selected="true">Shop</button>
+        <button type="button" class="reiter-knopf" role="tab" id="tab-verwaltung" aria-controls="panel-verwaltung" aria-selected="true">Bestellhistorie und Kundendaten</button>
         <button type="button" class="reiter-knopf" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
         <button type="button" class="reiter-knopf" role="tab" id="tab-abtest" aria-controls="panel-abtest" aria-selected="false" tabindex="-1">A/B-Tests</button>
+        <button type="button" class="reiter-knopf" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Chatbot</button>
+        <button type="button" class="reiter-knopf" role="tab" id="tab-produkte" aria-controls="panel-produkte" aria-selected="false" tabindex="-1">Produkte</button>
       </div>
 
       <div class="reiter-inhalt" role="tabpanel" id="panel-statistik" aria-labelledby="tab-statistik" hidden>
@@ -262,29 +266,170 @@
         </section>
       </div>
 
+      <div class="reiter-inhalt" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" hidden>
+        <section aria-labelledby="titel-chat">
+          <h2 id="titel-chat">Chat-Assistent</h2>
+          <p class="klein">Schalter und Kennzahlen aus dem Chat-Protokoll. Fragen und Antworten stehen hier bewusst nicht: Die liest du nur im SQL Editor von Supabase (Aufgabe Tag 53: Protokoll nur im Dashboard).</p>
+          <div class="chat-admin-schalter">
+            <p id="chat-admin-zustand" class="chat-admin-zustand" role="status">Lade …</p>
+            <button type="button" class="button" id="chat-admin-knopf" hidden></button>
+          </div>
+          <div class="db-leiste" role="group" aria-label="Zeitraum der Kennzahlen">
+            <div class="db-gruppe" id="chat-admin-zeit">
+              <b>Zeitraum</b>
+              <button type="button" class="db-chip" data-tage="1" aria-pressed="false">Heute</button>
+              <button type="button" class="db-chip" data-tage="7" aria-pressed="false">7 Tage</button>
+              <button type="button" class="db-chip" data-tage="30" aria-pressed="true">30 Tage</button>
+              <button type="button" class="db-chip" data-tage="396" aria-pressed="false">13 Monate</button>
+            </div>
+            <div class="db-gruppe"><button type="button" class="button" id="chat-admin-neu">Aktualisieren</button></div>
+          </div>
+          <p id="chat-admin-status" role="status" class="klein"></p>
+          <ul class="db-kpis" id="chat-admin-kpis"></ul>
+          <section class="db-karte" aria-labelledby="chat-admin-tage-titel">
+            <h3 id="chat-admin-tage-titel">Je Tag</h3>
+            <div class="tabelle-rahmen">
+              <table class="admin-tabelle karten">
+                <thead><tr><th scope="col">Tag</th><th scope="col">Fragen</th><th scope="col">Kosten</th><th scope="col">Tokens</th><th scope="col">Fehler/abgelehnt</th><th scope="col">Verdacht</th></tr></thead>
+                <tbody id="chat-admin-tage"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="db-karte" aria-labelledby="chat-admin-versionen-titel">
+            <h3 id="chat-admin-versionen-titel">Je Regelversion</h3>
+            <div class="tabelle-rahmen">
+              <table class="admin-tabelle karten">
+                <thead><tr><th scope="col">Regelversion</th><th scope="col">Modell</th><th scope="col">Fragen</th><th scope="col">Kosten</th><th scope="col">je Frage</th></tr></thead>
+                <tbody id="chat-admin-versionen"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="db-karte" aria-labelledby="chat-admin-teuer-titel">
+            <h3 id="chat-admin-teuer-titel">Teuerste Gespräche</h3>
+            <p class="klein">Ohne Gesprächsnummer und ohne Text, nur Tag, Anzahl Fragen und Kosten.</p>
+            <div class="tabelle-rahmen">
+              <table class="admin-tabelle karten">
+                <thead><tr><th scope="col">Tag</th><th scope="col">Fragen</th><th scope="col">Kosten</th></tr></thead>
+                <tbody id="chat-admin-teuer"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="db-karte" aria-labelledby="chat-admin-anfragen-titel">
+            <h3 id="chat-admin-anfragen-titel">Kontaktanfragen</h3>
+            <p class="klein">Aus dem Kontaktformular im Chat: nur Anliegen und freiwillige E-Mail. Erledigte Anfragen werden nach 30 Tagen gelöscht, unbearbeitete nach 90 Tagen. Antworten gehen nie automatisch raus.</p>
+            <p id="chat-admin-vorschlag-info" class="klein"></p>
+            <div class="db-leiste" role="group" aria-label="Anfragen filtern">
+              <div class="db-gruppe">
+                <button type="button" class="db-chip" id="chat-admin-nur-offen" aria-pressed="true">Nur offene</button>
+              </div>
+            </div>
+            <p id="chat-admin-anfragen-status" role="status" class="klein"></p>
+            <ul class="chat-admin-anfragen" id="chat-admin-anfragen"></ul>
+          </section>
+          <p class="klein" id="chat-admin-einstellungen"></p>
+          <p class="klein">Kosten in US-Dollar, berechnet aus den Tokens (Haiku 5.5, Verarbeitung in den USA; Cache lesen 0,1 ×, schreiben 1,25 × Eingabepreis). Drossel: höchstens 20 Fragen je Minute und 1.000 je Tag. Ist das Monatsbudget erreicht, fragt der Chat Claude bis Monatsende nicht mehr. Fragen und Antworten werden nach 30 Tagen geleert, die Kennzahlen bleiben 13 Monate. Budget, erlaubte Herkunft und KI-Vorschlag änderst du nur im SQL Editor.</p>
+        </section>
+      </div>
+
+      <div class="reiter-inhalt" role="tabpanel" id="panel-produkte" aria-labelledby="tab-produkte" hidden>
+        <section aria-labelledby="titel-pp">
+          <h2 id="titel-pp">Produkte pflegen</h2>
+          <p class="klein">Der einzige Ort für Produkte. In der Liste: Preis ändern und „im Shop“ an oder aus, je Zeile „Speichern“; „im Shop“ an geht nur mit allen Pflichtangaben. Neue Produkte entstehen hier als Entwurf. Erst „Freigeben“ bringt sie in den Shop, und nur, wenn alle Pflichtangaben da sind: Texte, Gewicht für den Grundpreis, Foto mit Alt-Text, Zutaten mit geprüften Allergenen bzw. Set-Inhalt. Preis-Hinweis und Grundpreis setzt die Produktseite selbst. Texte sind reiner Text: kein HTML, keine Links. Fotos wählst du aus der Bildliste; ein neues Foto kommt vorher nach den Bildregeln ins Projekt.</p>
+          <p id="pp-status" role="status" class="klein"></p>
+          <div class="tabelle-rahmen">
+            <table class="admin-tabelle karten">
+              <caption class="unsichtbar">Alle Produkte mit Status</caption>
+              <thead><tr><th scope="col">Produkt</th><th scope="col">Art</th><th scope="col">Preis (€)</th><th scope="col">Im Shop</th><th scope="col">Fehlt</th><th scope="col"><span class="unsichtbar">Aktionen</span></th></tr></thead>
+              <tbody id="pp-zeilen"></tbody>
+            </table>
+          </div>
+          <p><button type="button" class="button" id="pp-neu">Neues Produkt</button></p>
+
+          <div id="pp-maske-bereich" class="konto-box" hidden>
+            <h3 id="pp-titel-maske" tabindex="-1">Produkt</h3>
+            <form id="pp-maske" novalidate>
+              <fieldset>
+                <legend>Grunddaten</legend>
+                <div class="feld-raster">
+                  <div class="feld"><label for="pp-id">Kennung</label><input id="pp-id" maxlength="40" autocomplete="off" aria-describedby="pp-id-hilfe"><span class="klein" id="pp-id-hilfe">Kleinbuchstaben, Ziffern, Bindestrich, z. B. paprika. Wird Teil der Adresse und ist nach dem ersten Speichern fest.</span></div>
+                  <div class="feld"><span class="feld-titel" id="pp-art-titel">Art</span>
+                    <div role="radiogroup" aria-labelledby="pp-art-titel" aria-describedby="pp-art-hilfe">
+                      <label class="wahl-zeile"><input type="radio" name="pp-art" value="pickup" checked> <span>Einzelsorte, Abholung am Automaten</span></label>
+                      <label class="wahl-zeile"><input type="radio" name="pp-art" value="shipping"> <span>Festes Set, Lieferung tiefgekühlt</span></label>
+                    </div>
+                    <span class="klein" id="pp-art-hilfe">Nach dem ersten Speichern fest. Sets mit freier Sortenwahl (wie die Party) nur im SQL Editor.</span></div>
+                  <div class="feld feld-breit"><label for="pp-name">Name</label><input id="pp-name" maxlength="100"></div>
+                  <div class="feld feld-breit"><label for="pp-kurz">Kurztext (Karte und Seite)</label><input id="pp-kurz" maxlength="160"></div>
+                  <div class="feld feld-breit"><label for="pp-lang">Beschreibung</label><textarea id="pp-lang" rows="4" maxlength="600"></textarea></div>
+                  <div class="feld"><label for="pp-groesse" id="pp-groesse-label">Größe</label><input id="pp-groesse" maxlength="120"></div>
+                  <div class="feld"><label for="pp-gewicht">Gewicht in g</label><input id="pp-gewicht" inputmode="numeric" maxlength="5" aria-describedby="pp-gewicht-hilfe"><span class="klein" id="pp-gewicht-hilfe">Pflicht für den Grundpreis je kg.</span></div>
+                  <div class="feld"><label for="pp-lager" id="pp-lager-label">Genießen</label><input id="pp-lager" maxlength="300"></div>
+                  <div class="feld"><label for="pp-zubereitung" id="pp-zubereitung-label">Zubereitung</label><input id="pp-zubereitung" maxlength="300"></div>
+                  <div class="feld"><label for="pp-preis">Preis in €</label><input id="pp-preis" inputmode="decimal" maxlength="8" aria-describedby="pp-preis-hinweis"><span class="klein" id="pp-preis-hinweis"></span></div>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Foto</legend>
+                <div class="feld"><label for="pp-bild">Produktfoto (4 : 3 aus der Bildliste)</label><select id="pp-bild"></select></div>
+                <div class="feld"><label for="pp-alt">Alt-Text</label><input id="pp-alt" maxlength="300" aria-describedby="pp-alt-hilfe"><span class="klein" id="pp-alt-hilfe">Was ist auf dem Foto zu sehen? Mindestens 10 Zeichen, nicht nur der Name.</span></div>
+              </fieldset>
+              <fieldset id="pp-zutaten-feld">
+                <legend>Zutaten (Reihenfolge = Liste auf der Seite)</legend>
+                <ol id="pp-zutaten" class="pp-liste"></ol>
+                <div class="feld"><label for="pp-zutat-wahl">Zutat hinzufügen</label><select id="pp-zutat-wahl"></select></div>
+                <p><button type="button" class="button" id="pp-zutat-dazu">Hinzufügen</button></p>
+                <p class="klein">Fehlt eine Zutat? Lege sie unten unter „Zutaten pflegen“ an.</p>
+              </fieldset>
+              <fieldset id="pp-extras-feld">
+                <legend>Extras am Automaten</legend>
+                <div id="pp-extras"></div>
+              </fieldset>
+              <fieldset id="pp-set-feld" hidden>
+                <legend>Set-Inhalt</legend>
+                <div id="pp-set" class="feld-raster"></div>
+              </fieldset>
+              <fieldset>
+                <legend>Kann Spuren enthalten von</legend>
+                <div id="pp-spuren" class="pp-haken"></div>
+              </fieldset>
+              <p id="pp-warnung" class="ab-sperre" hidden></p>
+              <label class="wahl-zeile" id="pp-bestaetigt-zeile" hidden><input type="checkbox" id="pp-bestaetigt"> <span>Ich habe den Text geprüft: Er beschreibt nur das Produkt.</span></label>
+              <p id="pp-fehlt" class="klein" role="status"></p>
+              <p class="ab-liste-knoepfe">
+                <button type="submit" class="button" id="pp-speichern">Speichern</button>
+                <a class="button" id="pp-vorschau" href="produkt.html" hidden>Vorschau ansehen</a>
+                <button type="button" class="button" id="pp-freigeben" hidden>Speichern und freigeben</button>
+                <button type="button" class="button" id="pp-zurueck" hidden>Aus dem Shop nehmen</button>
+                <button type="button" class="button" id="pp-schliessen">Schließen</button>
+              </p>
+              <p id="pp-meldung" role="status" class="konto-meldung"></p>
+            </form>
+          </div>
+
+          <section class="konto-box pp-zutaten-pflege" aria-labelledby="titel-zutaten-pflege">
+            <h3 id="titel-zutaten-pflege">Zutaten pflegen</h3>
+            <p class="klein">Eine Zutat gilt für alle Produkte, in denen sie steckt. Ändern wirkt sofort auf alle Produktseiten. „Allergene geprüft“ ist Pflicht für die Freigabe, auch wenn die Zutat keine der 14 Hauptallergene enthält.</p>
+            <form id="pz-maske" novalidate>
+              <div class="feld"><label for="pz-wahl">Zutat</label><select id="pz-wahl"></select></div>
+              <div class="feld-raster">
+                <div class="feld"><label for="pz-id">Kennung</label><input id="pz-id" maxlength="40" autocomplete="off"></div>
+                <div class="feld"><label for="pz-name">Name</label><input id="pz-name" maxlength="80"></div>
+                <div class="feld feld-breit"><label for="pz-kurz">Kurztext</label><input id="pz-kurz" maxlength="160"></div>
+                <div class="feld"><label for="pz-hof">Herkunft: Titel (erfundener Hof)</label><input id="pz-hof" maxlength="100"></div>
+                <div class="feld feld-breit"><label for="pz-herkunft">Herkunft: Text</label><textarea id="pz-herkunft" rows="3" maxlength="400"></textarea></div>
+                <div class="feld"><label for="pz-medaillon">Medaillon (1 : 1)</label><select id="pz-medaillon"></select></div>
+                <div class="feld"><label for="pz-herkunft-bild">Herkunftsfoto (16 : 10)</label><select id="pz-herkunft-bild"></select></div>
+              </div>
+              <fieldset><legend>Enthält</legend><div id="pz-allergene" class="pp-haken"></div></fieldset>
+              <label class="wahl-zeile"><input type="checkbox" id="pz-geprueft"> Allergene geprüft</label>
+              <p class="ab-liste-knoepfe"><button type="submit" class="button" id="pz-speichern">Zutat speichern</button></p>
+              <p id="pz-meldung" role="status" class="konto-meldung"></p>
+            </form>
+          </section>
+        </section>
+      </div>
+
       <div class="reiter-inhalt" role="tabpanel" id="panel-verwaltung" aria-labelledby="tab-verwaltung">
-
-      <section aria-labelledby="titel-produkte">
-        <h2 id="titel-produkte">Produkte</h2>
-        <p class="klein">Preis in Euro, z. B. 5,90. „Im Shop“ aus: Das Produkt verschwindet sofort aus dem Shop. Jede Zeile wird einzeln gespeichert.</p>
-        <div class="tabelle-rahmen">
-          <table class="admin-tabelle karten">
-            <thead><tr><th scope="col">Produkt</th><th scope="col">Art</th><th scope="col">Preis (€)</th><th scope="col">Im Shop</th><th scope="col"><span class="unsichtbar">Speichern</span></th></tr></thead>
-            <tbody id="produkt-zeilen"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section aria-labelledby="titel-bestellungen">
-        <h2 id="titel-bestellungen">Bestellungen</h2>
-        <p class="klein">Die neuesten 50. Status ändern und je Zeile speichern. Demo: Nichts wird gebacken oder geliefert.</p>
-        <div class="tabelle-rahmen">
-          <table class="admin-tabelle karten">
-            <thead><tr><th scope="col">Nr.</th><th scope="col">Datum</th><th scope="col">Art</th><th scope="col">Inhalt</th><th scope="col">Summe</th><th scope="col">Status</th><th scope="col"><span class="unsichtbar">Speichern</span></th></tr></thead>
-            <tbody id="bestell-zeilen"></tbody>
-          </table>
-        </div>
-      </section>
 
       <section aria-labelledby="titel-kunden">
         <h2 id="titel-kunden">Kundenkonten</h2>
@@ -296,6 +441,18 @@
           </table>
         </div>
       </section>
+
+      <section aria-labelledby="titel-bestellungen">
+        <h2 id="titel-bestellungen">Bestellungen</h2>
+        <p class="klein">Die neuesten 50, eine Zeile je Bestellung. Langer Inhalt klappt mit „mehr“ auf. Status ändern und speichern. Demo: Nichts wird gebacken oder geliefert.</p>
+        <div class="tabelle-rahmen">
+          <table class="admin-tabelle bestell-kompakt">
+            <thead><tr><th scope="col">Nr.</th><th scope="col">Wann</th><th scope="col">Art · Ort</th><th scope="col">Inhalt</th><th scope="col" class="zahl">Summe</th><th scope="col">Status</th></tr></thead>
+            <tbody id="bestell-zeilen"></tbody>
+          </table>
+        </div>
+      </section>
+
       </div>
     </div>
   </div>

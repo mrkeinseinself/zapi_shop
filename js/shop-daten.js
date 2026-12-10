@@ -94,6 +94,20 @@
      Name, Preis, Gewicht, Art und Aktiv-Status kommen aus products, Name und Preis der Extras aus options,
      Automaten aus machines. Was die Datenbank nicht liefert, ist nicht bestellbar. */
   function katalogUebernehmen(k) {
+    // Seit 10.12.2026 (Produktpflege): neue Produkte, erlaubte Extras und Set-Inhalt kommen aus produkt_katalog()
+    (k.katalog || []).forEach(function (d) {
+      if (!d.active) return;
+      var p = PRODUKTE.find(function (x) { return x.id === d.id; });
+      var setGroesse = d.bundle_selectable ? d.bundle_size
+        : ((d.set || []).reduce(function (s, x) { return s + x.menge; }, 0) || null);
+      if (!p) {
+        PRODUKTE.push({ id: d.id, name: d.name, art: d.fulfillment_type, cent: d.price_cents, gramm: d.net_weight_g,
+                        setGroesse: setGroesse, setWaehlbar: !!d.bundle_selectable });
+      } else if (setGroesse) p.setGroesse = setGroesse;
+      ERLAUBT[d.id] = (d.extras || []).map(function (o) { return o.id; });
+      if ((d.set || []).length) SET_INHALT[d.id] = d.set.map(function (x) { return { id: x.id, menge: x.menge }; });
+      else delete SET_INHALT[d.id];
+    });
     PRODUKTE.forEach(function (p) {
       var d = (k.products || []).find(function (x) { return x.id === p.id; });
       if (!d) { p.aktiv = false; return; }
@@ -304,6 +318,7 @@
   function dbAntwort(r) {
     var b = {
       id: r.id, fulfillment_type: r.fulfillment_type, status: r.status,
+      kaufbeleg: r.kaufbeleg || null,   // nur für das Statistik-Ereignis purchase (seit 10.12.2026)
       items_cents: r.items_cents, shipping_cents: r.shipping_cents, total_cents: r.total_cents,
       items: (r.items || []).map(function (i) {
         var teile = [];
