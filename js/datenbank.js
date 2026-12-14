@@ -132,14 +132,15 @@
   /* ---------- Vorlage produkt.html?id=… und neue Karten der Startseite ---------- */
   var vorlage = document.querySelector("[data-produkt-vorlage]");
   function gewuenschteId() {
-    var id = new URLSearchParams(location.search).get("id") || "";
+    // feste Produktseiten produkt-<id>.html (einrichtbetrieb/vorab-html.mjs) bringen ihre Kennung mit
+    var id = vorlage.getAttribute("data-produkt-id") || new URLSearchParams(location.search).get("id") || "";
     return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) && id.length <= 40 ? id : "";
   }
   function baueVorlage(k) {
     if (!vorlage || !window.ZapiProduktseite) return;
     var id = gewuenschteId();
     var p = k.katalog.find(function (x) { return x.id === id; });
-    if (!p) { vorlage.querySelector(".vorlage-laedt").textContent = "Dieses Produkt gibt es nicht. Schau dir unsere anderen Zapis an!"; return; }
+    if (!p) { vorlage.querySelector(".vorlage-ziel").textContent = "Dieses Produkt gibt es nicht. Schau dir unsere anderen Zapis an!"; return; }
     vorlage.setAttribute("data-produktseite", p.id);
     window.ZapiProduktseite.baue(p, vorlage.querySelector(".vorlage-ziel"));
     var anker = location.hash && document.getElementById(location.hash.slice(1));
@@ -171,7 +172,8 @@
       document.dispatchEvent(new CustomEvent("zapi:katalog"));
     }).catch(function () {
       sperre(true);
-      if (vorlage) vorlage.querySelector(".vorlage-laedt").textContent = "Die Produktdaten laden gerade nicht.";
+      var laedt = vorlage && vorlage.querySelector(".vorlage-laedt");   // feste Produktseite: Inhalt bleibt stehen
+      if (laedt) laedt.textContent = "Die Produktdaten laden gerade nicht.";
       hinweis("Unsere Produktdaten laden gerade nicht. Bitte versuch es gleich noch einmal. Bis dahin ist „In den Warenkorb“ gesperrt.");
     });
   }

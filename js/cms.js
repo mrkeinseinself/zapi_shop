@@ -71,11 +71,11 @@
         var live = (r.data || []).filter(function (e) { return zustand(e) === "live"; });
         var fragen = live.filter(function (e) { return e.entry_type === "faq"; });
         var b = live.filter(function (e) { return e.entry_type === "banner"; })[0];   // höchstens ein Banner
+        document.getElementById("faq-liste").textContent = "";   // feste Fassung (vorab-html.mjs) durch die aktuelle ersetzen
+        faq.hidden = document.getElementById("faq-link").hidden = !fragen.length;
         if (b) { banner.firstElementChild.appendChild(bannerEintrag(b)); banner.hidden = false; }
         if (fragen.length) {
           fragen.forEach(function (e) { document.getElementById("faq-liste").appendChild(faqEintrag(e)); });
-          faq.hidden = false;
-          document.getElementById("faq-link").hidden = false;
           if (location.hash === "#faq") faq.scrollIntoView();
         }
       }, function () {});
