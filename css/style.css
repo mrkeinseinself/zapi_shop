@@ -284,6 +284,13 @@ html { scroll-padding-top: 9rem; } /* Sprungziele landen unter dem festen Kopfbe
 .warenkorb-mini img { width: 1.5rem; height: 1.5rem; vertical-align: middle; }
 .menue-knopf::after { content: " ▾"; }
 .menue-knopf[aria-expanded="true"]::after { content: " ▴"; }
+/* Handy: Menü schon vor dem Laden von app.js zugeklappt, sonst springt die Seite beim Start nach oben (CLS, 14.12.2026) */
+@media (scripting: enabled) and (max-width: 47.99rem) {
+  html:not(.js) .menue { display: none; }
+  html:not(.js) .warenkorb-mini { display: inline-block; margin-left: auto; }
+  html:not(.js) .menue-knopf { display: inline-block; }
+  html:not(.js) .kopf .rahmen { column-gap: 0.75rem; }
+}
 @media (max-width: 47.99rem) {
   .js .warenkorb-mini { display: inline-block; margin-left: auto; } /* kleiner Warenkorb bleibt immer sichtbar */
   .js .menue-knopf { display: inline-block; }                       /* oben rechts */

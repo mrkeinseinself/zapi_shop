@@ -80,7 +80,7 @@
         <li class="karte" data-produkt="champignon">
           <div class="bild">
             <span class="badge">Bestseller</span>
-            <a class="bild-link" href="produkt-champignon.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-champignon.webp" alt="Zapi! Champignon: überbackenes Baguette mit Champignons, goldbraun geschmolzenem Käse und Kräutern" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt-champignon.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-champignon.webp" srcset="bilder/zapi-champignon-640.webp 640w, bilder/zapi-champignon.webp 1200w" sizes="(min-width: 48rem) 320px, 80vw" alt="Zapi! Champignon: überbackenes Baguette mit Champignons, goldbraun geschmolzenem Käse und Kräutern" width="1200" height="900" loading="lazy"></a>
           </div>
           <h3><a href="produkt-champignon.html">Zapi! Champignon</a></h3>
           <p>Mit Tomatensoße, Bergkäse und Parmesan. Saftig, würzig, knusprig.</p>
@@ -91,7 +91,7 @@
         </li>
         <li class="karte" data-produkt="salami">
           <div class="bild">
-            <a class="bild-link" href="produkt-salami.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-salami.webp" alt="Zapi! Salami: überbackenes Baguette, dicht belegt mit Salamischeiben, geschmolzenem Käse und Thymian" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt-salami.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-salami.webp" srcset="bilder/zapi-salami-640.webp 640w, bilder/zapi-salami.webp 1200w" sizes="(min-width: 48rem) 320px, 80vw" alt="Zapi! Salami: überbackenes Baguette, dicht belegt mit Salamischeiben, geschmolzenem Käse und Thymian" width="1200" height="900" loading="lazy"></a>
           </div>
           <h3><a href="produkt-salami.html">Zapi! Salami</a></h3>
           <p>Mit Tomatensoße, Bergkäse und Parmesan. Kräftig und richtig heiß.</p>
@@ -103,7 +103,7 @@
         <li class="karte" data-produkt="box">
           <div class="bild">
             <span class="badge">4 Stück · tiefgekühlt</span>
-            <a class="bild-link" href="produkt-box.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-box.webp" alt="Fotomontage: geöffneter Karton von oben mit 4 Zapis, 2 Champignon und 2 Salami, rotes Band in der Ecke mit Schneeflocken und der Aufschrift 4 Stück, gekühlt" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt-box.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-box.webp" srcset="bilder/zapi-box-640.webp 640w, bilder/zapi-box.webp 1200w" sizes="(min-width: 48rem) 320px, 80vw" alt="Fotomontage: geöffneter Karton von oben mit 4 Zapis, 2 Champignon und 2 Salami, rotes Band in der Ecke mit Schneeflocken und der Aufschrift 4 Stück, gekühlt" width="1200" height="900" loading="lazy"></a>
           </div>
           <h3><a href="produkt-box.html">Zapi! Box</a></h3>
           <p>4 Stück tiefgekühlt. Zu Hause aufbacken, fertig.</p>
@@ -115,7 +115,7 @@
         <li class="karte" data-produkt="party">
           <div class="bild">
             <span class="badge">Neu</span>
-            <a class="bild-link" href="produkt-party.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-party.webp" alt="Fotomontage: 10 Zapis, abwechselnd Champignon und Salami, auf einem Holzbrett, dazu ein roter Aufkleber mit der Zahl 10" width="1200" height="900" loading="lazy"></a>
+            <a class="bild-link" href="produkt-party.html" tabindex="-1" aria-hidden="true"><img src="bilder/zapi-party.webp" srcset="bilder/zapi-party-640.webp 640w, bilder/zapi-party.webp 1200w" sizes="(min-width: 48rem) 320px, 80vw" alt="Fotomontage: 10 Zapis, abwechselnd Champignon und Salami, auf einem Holzbrett, dazu ein roter Aufkleber mit der Zahl 10" width="1200" height="900" loading="lazy"></a>
           </div>
           <h3><a href="produkt-party.html">Zapi! Party</a></h3>
           <p>10 Stück nach Wahl. Für die ganze Bande.</p>
@@ -187,10 +187,15 @@
   </section>
 
   <!-- FAQ aus dem CMS (js/cms.js); ohne Einträge unsichtbar -->
-  <section id="faq" aria-labelledby="faq-titel" hidden>
+  <section id="faq" aria-labelledby="faq-titel">
     <div class="rahmen">
       <h2 id="faq-titel">Fragen? Antworten!</h2>
-      <div id="faq-liste"></div><!-- /faq-liste -->
+      <div id="faq-liste">
+        <details class="extras-details cms-faq"><summary>Kann ich hier echt bestellen?</summary><div class="cms-text"><p>Nein. Zapi! ist ein <strong>Demo-Shop</strong>. Du kannst alles ausprobieren, aber es gibt keine echte Bestellung und keine Zahlung.</p><p class="klein cms-ki">Text mit KI erstellt</p></div></details>
+        <details class="extras-details cms-faq"><summary>Wie hole ich meinen Zapi! ab?</summary><div class="cms-text"><p>So läuft's bei Champignon und Salami:</p><ul><li>Ab in den <a href="warenkorb.html">Warenkorb</a> damit.</li><li>Automat und Wunschzeit wählen.</li><li>Heiß abholen, ohne Warten.</li></ul><p class="klein cms-ki">Text mit KI erstellt</p></div></details>
+        <details class="extras-details cms-faq"><summary>Was kommt zu mir nach Hause?</summary><div class="cms-text"><p>Die <a href="produkt.html?id=box">Zapi! Box</a> und die <a href="produkt.html?id=party">Zapi! Party</a>. Beide kommen <strong>tiefgekühlt</strong>, Versandtage sind Montag bis Donnerstag.</p><p class="klein cms-ki">Text mit KI erstellt</p></div></details>
+        <details class="extras-details cms-faq"><summary>Wo finde ich Zutaten und Allergene?</summary><div class="cms-text"><p>Auf jeder Produktseite. Klick einfach auf „Zutaten &amp; Allergene“.</p><p class="klein cms-ki">Text mit KI erstellt</p></div></details>
+      </div><!-- /faq-liste -->
     </div>
   </section>
 
@@ -200,7 +205,7 @@
       <h2 id="service-titel">Service</h2>
       <ul>
         <li>Tiefgekühlter Versand Mo–Do</li>
-        <li id="faq-link" hidden><a href="#faq">Häufige Fragen</a></li>
+        <li id="faq-link"><a href="#faq">Häufige Fragen</a></li>
         <li><a href="#platzhalter-info">Reklamation</a></li>
         <li><a href="#platzhalter-info">Kontakt</a></li>
       </ul>
