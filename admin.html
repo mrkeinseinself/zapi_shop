@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Verwaltung (Demo-Shop)</title>
+<meta name="description" content="Verwaltung des Zapi! Demo-Shops, nur für den Betreiber.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
@@ -26,6 +27,8 @@
 <script src="js/admin-abtest.js" defer></script>
 <script src="js/admin-chat.js" defer></script>
 <script src="js/admin-produkte.js" defer></script>
+<script src="js/cms.js" defer></script>
+<script src="js/admin-cms.js" defer></script>
 </head>
 <body>
 <a class="springen" href="#inhalt">Zum Inhalt springen</a>
@@ -74,6 +77,7 @@
         <button type="button" class="reiter-knopf" role="tab" id="tab-abtest" aria-controls="panel-abtest" aria-selected="false" tabindex="-1">A/B-Tests</button>
         <button type="button" class="reiter-knopf" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Chatbot</button>
         <button type="button" class="reiter-knopf" role="tab" id="tab-produkte" aria-controls="panel-produkte" aria-selected="false" tabindex="-1">Produkte</button>
+        <button type="button" class="reiter-knopf" role="tab" id="tab-inhalte" aria-controls="panel-inhalte" aria-selected="false" tabindex="-1">Inhalte</button>
       </div>
 
       <div class="reiter-inhalt" role="tabpanel" id="panel-statistik" aria-labelledby="tab-statistik" hidden>
@@ -426,6 +430,40 @@
               <p id="pz-meldung" role="status" class="konto-meldung"></p>
             </form>
           </section>
+        </section>
+      </div>
+
+      <div class="reiter-inhalt" role="tabpanel" id="panel-inhalte" aria-labelledby="tab-inhalte" hidden>
+        <section aria-labelledby="titel-ci">
+          <h2 id="titel-ci">Inhalte pflegen</h2>
+          <p class="klein">FAQ und Aktionsbanner für die Startseite. Entwürfe siehst nur du. Vom Banner erscheint immer nur eins: das mit der kleinsten Reihenfolge im gültigen Zeitraum.</p>
+          <p id="ci-status" role="status" class="klein"></p>
+          <div class="tabelle-rahmen">
+            <table class="admin-tabelle karten">
+              <caption class="unsichtbar">Alle Inhalte mit Status und Zeitraum</caption>
+              <thead><tr><th scope="col">Titel</th><th scope="col">Art</th><th scope="col">Status</th><th scope="col">Zeitraum</th><th scope="col"><span class="unsichtbar">Aktionen</span></th></tr></thead>
+              <tbody id="ci-zeilen"></tbody>
+            </table>
+          </div>
+          <p><button type="button" class="button" id="ci-neu">Neuer Inhalt</button></p>
+          <div id="ci-bereich" class="konto-box" hidden>
+            <h3 id="ci-maske-titel" tabindex="-1">Neuer Inhalt</h3>
+            <form id="ci-maske" novalidate>
+              <div class="feld-raster">
+                <div class="feld"><label for="ci-art">Art</label><select id="ci-art"><option value="faq">FAQ</option><option value="banner">Aktionsbanner</option></select></div>
+                <div class="feld"><label for="ci-sort">Reihenfolge (0–999)</label><input id="ci-sort" type="number" min="0" max="999" value="10"></div>
+                <div class="feld feld-breit"><label for="ci-titel">Titel oder Frage</label><input id="ci-titel" maxlength="120" autocomplete="off"></div>
+                <div class="feld feld-breit"><label for="ci-text">Text</label><textarea id="ci-text" rows="6" maxlength="1500" aria-describedby="ci-text-hilfe"></textarea><span class="klein" id="ci-text-hilfe">**fett**, *kursiv*, Liste mit „- “ am Zeilenanfang, Link: [Warenkorb](warenkorb.html). Leerzeile = neuer Absatz. Im Banner keine Preise oder Rabatte.</span></div>
+                <div class="feld"><label for="ci-von">Gültig ab</label><input id="ci-von" type="date"></div>
+                <div class="feld"><label for="ci-bis">Gültig bis (einschließlich)</label><input id="ci-bis" type="date"></div>
+              </div>
+              <label class="wahl-zeile"><input type="checkbox" id="ci-ki"> <span>Text mit KI erstellt (wird im Shop angezeigt)</span></label>
+              <h4>Vorschau</h4>
+              <div id="ci-vorschau"></div>
+              <p class="pp-aktionen"><button type="submit" class="button" id="ci-live">Veröffentlichen</button> <button type="button" class="button" id="ci-entwurf">Als Entwurf speichern</button></p>
+              <p id="ci-meldung" role="status" class="konto-meldung"></p>
+            </form>
+          </div>
         </section>
       </div>
 

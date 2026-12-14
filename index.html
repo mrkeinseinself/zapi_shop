@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fhmitpeurkyitdrlcpqs.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Zapi! – Heiß. Knusprig. Sofort. (Demo-Shop)</title>
+<title>Zapi! – Überbackene Baguettes vom Automaten (Demo-Shop)</title>
 <meta name="description" content="Zapi! Demo-Shop: überbackene Baguettes vorbestellen und am Automaten abholen oder tiefgekühlt liefern lassen. Keine echten Bestellungen.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
@@ -17,6 +17,7 @@
 <script src="js/shop-daten.js" defer></script>
 <script src="js/produktseite.js" defer></script>
 <script src="js/datenbank.js" defer></script>
+<script src="js/cms.js" defer></script>
 <script src="js/einwilligung.js" defer></script>
 <script src="js/abtest.js" defer></script>
 <script src="js/statistik.js" defer></script>
@@ -67,6 +68,9 @@
       </div>
     </div>
   </section>
+
+  <!-- Aktionsbanner aus dem CMS (js/cms.js), unter dem Startbild, damit beim Laden nichts verrutscht -->
+  <section id="aktuelles" class="cms-aktuelles" aria-label="Aktuelles" hidden><div class="rahmen"></div></section>
 
   <!-- 4. Produkte -->
   <section id="produkte" aria-labelledby="produkte-titel">
@@ -182,12 +186,21 @@
     </div>
   </section>
 
+  <!-- FAQ aus dem CMS (js/cms.js); ohne Einträge unsichtbar -->
+  <section id="faq" aria-labelledby="faq-titel" hidden>
+    <div class="rahmen">
+      <h2 id="faq-titel">Fragen? Antworten!</h2>
+      <div id="faq-liste"></div>
+    </div>
+  </section>
+
   <!-- 7. Servicezeile -->
   <section id="service" class="service" aria-labelledby="service-titel">
     <div class="rahmen">
       <h2 id="service-titel">Service</h2>
       <ul>
         <li>Tiefgekühlter Versand Mo–Do</li>
+        <li id="faq-link" hidden><a href="#faq">Häufige Fragen</a></li>
         <li><a href="#platzhalter-info">Reklamation</a></li>
         <li><a href="#platzhalter-info">Kontakt</a></li>
       </ul>

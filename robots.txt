@@ -1,0 +1,4 @@
+# konto.html und admin.html sind per noindex ausgenommen und hier bewusst nicht gesperrt (sonst wird noindex nicht gelesen).
+User-agent: *
+Allow: /
+Sitemap: https://mrkeinseinself.github.io/zapi_shop/sitemap.xml

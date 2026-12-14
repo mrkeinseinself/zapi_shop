@@ -1184,3 +1184,13 @@ h1, h2, h3, .karte, .artikel, .db-zeile-name { overflow-wrap: break-word; hyphen
   .bestell-kompakt td.bestell-inhalt { grid-area: inhalt; } .bestell-kompakt td.bestell-status { grid-area: status; padding-top: 0.25rem; }
   .bestell-kompakt td[colspan] { grid-column: 1 / -1; }
 }
+
+/* ---------- CMS: Aktionsbanner und FAQ (14.12.2026) ---------- */
+.cms-aktuelles { padding: 1.5rem 0 0; }
+.cms-banner { padding: 1rem 1.25rem; border: 3px solid var(--rot); border-radius: 1.25rem; background: var(--creme); }
+.cms-banner h2 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+.cms-faq { margin: 0 0 0.75rem; }
+.cms-faq .cms-text { padding: 0 1rem 0.75rem; }
+.cms-text a { color: var(--schwarz); font-weight: 700; }
+.cms-text p:last-child { margin-bottom: 0; }
+#ci-text { font: inherit; width: 100%; box-sizing: border-box; border: 2px solid var(--schwarz); border-radius: 0.5rem; padding: 0.5rem; background: #FFFFFF; color: var(--schwarz); }

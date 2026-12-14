@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Neues Produkt: hier eine Zeile ergaenzen. Absolute Adressen verlangt das Sitemap-Format. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/</loc></url>
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/produkt.html?id=champignon</loc></url>
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/produkt.html?id=salami</loc></url>
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/produkt.html?id=box</loc></url>
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/produkt.html?id=party</loc></url>
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/bildnachweis.html</loc></url>
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/datenschutz.html</loc></url>
+  <url><loc>https://mrkeinseinself.github.io/zapi_shop/impressum.html</loc></url>
+</urlset>
